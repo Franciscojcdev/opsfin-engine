@@ -1,0 +1,44 @@
+{
+  "name": "OpsFin - new payment intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-payment",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1a1c001-0001-4a01-8a01-000000000001",
+      "name": "Webhook - new payment",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [420, 300],
+      "webhookId": "opsfin-new-payment"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO payments (paid_date, amount, method, reference, raw_description)\nVALUES ($1::date, $2::numeric, $3, $4, $5)\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ $json.body.paid_date }},={{ $json.body.amount }},={{ $json.body.method }},={{ $json.body.reference }},={{ $json.body.raw_description }}"
+        }
+      },
+      "id": "b1a1c001-0002-4a01-8a01-000000000002",
+      "name": "Insert into payments",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [700, 300],
+      "credentials": {
+        "postgres": { "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID", "name": "Railway Postgres" }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook - new payment": {
+      "main": [[{ "node": "Insert into payments", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "pinData": {}
+}

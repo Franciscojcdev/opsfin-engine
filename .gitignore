@@ -1,0 +1,55 @@
+# ─── Secrets: never commit these ───────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ─── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ─── Node / Vite (dashboard/web) ───────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ─── Editors and OS ────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Generated data ────────────────────────────────────────────
+# The generator script is committed, the datasets it produces are not.
+# Anything derived from real client records stays out of the repo,
+# even anonymized. The gold labels are kept because the evals need them.
+data/*.csv
+!data/gold_categories.csv
+!data/ground_truth_anomalies.csv
+exports/
+*.sqlite3
+*.db
+*.log
+# Presentation material, not part of the project
+slides/
+# Private prep material, not part of the public project
+ARCHITECTURE.md
+Notes.docx
+*.docx

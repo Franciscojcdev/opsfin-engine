@@ -1,0 +1,17 @@
+id,type,entity,detail,amount_impact
+1,duplicate_payment,contract:2 period:2026-02-01,same rent paid twice within 3 days,180000
+2,missing_rent,rent_schedule:22,contract 4 period 2026-04-01 never paid,210000
+3,late_rent,rent_schedule:41,paid 12 days after due date,0
+4,hard_match,payment (contract 9 June),"ambiguous description, requires agent to match/escalate",180000
+5,missing_rent,rent_schedule:57,contract 10 period 2026-03-01 never paid,250000
+6,missing_rent,rent_schedule:69,contract 12 period 2026-03-01 never paid,250000
+7,hard_match,payment (ambiguous 250000 March),amount matches two unpaid schedules; agent should escalate (needs review),250000
+8,hard_match,payment (no-match 95000),amount matches no unpaid schedule; agent escalates (no match),95000
+9,zombie_expense,expense:9,recurring cleaning fee charged after property left management on 2026-03-31,25000
+10,zombie_expense,expense:12,recurring cleaning fee charged after property left management on 2026-03-31,25000
+11,zombie_expense,expense:15,recurring cleaning fee charged after property left management on 2026-03-31,25000
+12,miscategorization,expense:16,"plumbing repair filed under EXP-TAX, should be EXP-MAINT",0
+13,recon_gap,stripe_payout:po_20260504,payout is 137.50 short of the orders it should cover,137.5
+14,zombie_subscription,app_fee:OldReviewApp:2026-04-01,app uninstalled but still billing 49.00/mo,49.0
+15,zombie_subscription,app_fee:OldReviewApp:2026-05-01,app uninstalled but still billing 49.00/mo,49.0
+16,zombie_subscription,app_fee:OldReviewApp:2026-06-01,app uninstalled but still billing 49.00/mo,49.0
