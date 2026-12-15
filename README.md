@@ -130,31 +130,65 @@ data/        gold labels and ground truth for the evals
 
 ## Running it locally
 
-Requires Python 3.11+, Node 18+, and a PostgreSQL instance.
+Tested with Python 3.12, Node 18+ and Docker. Every model step has a mock mode, so the whole pipeline runs end to end with no API keys and no cost. Mock mode checks the data flow, not model quality (see Limitations).
+
+### 1. Install
 
 ```bash
-# 1. Configure
-cp .env.example .env        # then fill in your own values
-
-# 2. Install
+python -m venv .venv
+source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cd dashboard/web && npm install && cd ../..
+```
 
-# 3. Load the data
-python scripts/generate_data.py
-python scripts/load_db.py
+### 2. Start a local database
 
-# 4. Run the pipeline
+```bash
+docker run -d --name opsfin-pg -e POSTGRES_USER=opsfin -e POSTGRES_PASSWORD=opsfin \
+  -e POSTGRES_DB=opsfin -p 5432:5432 postgres:16
+cp .env.example .env                   # already points at this container
+```
+
+### 3. Generate and load the data
+
+```bash
+python scripts/generate_data.py        # synthetic dataset, fixed seed
+python scripts/load_db.py              # drops and recreates the tables, then loads
+python -m pipeline.enqueue             # queues payments and expenses for extraction
+```
+
+### 4. Run the pipeline (mock, no keys needed)
+
+```bash
+python -m pipeline.extract --mock
+python -m pipeline.categorize --mock
+python -m pipeline.evals               # scores categorization against the gold labels
+python -m pipeline.reconcile --check   # compares detections with the planted anomalies
+python -m pipeline.agent --mock
+python -m pipeline.reconcile_ecom
+```
+
+The order matters: reconcile reads the categorizations to flag miscategorized expenses, and the agent works on the unmatched payments that reconcile flags.
+
+### 4b. Real run (Anthropic and Pinecone)
+
+Add `ANTHROPIC_API_KEY` and `PINECONE_API_KEY` to `.env`, reload the data (step 3, because extract and categorize only process records that have no result yet), then:
+
+```bash
+python -m rag.store --build            # embeds the rules into Pinecone, once
 python -m pipeline.extract
 python -m pipeline.categorize
-python -m pipeline.evals          # scores categorization against the gold labels
-python -m pipeline.reconcile
+python -m pipeline.evals
+python -m pipeline.reconcile --check
 python -m pipeline.agent
 python -m pipeline.reconcile_ecom
+```
 
-# 5. Serve
+### 5. Serve
+
+```bash
 uvicorn dashboard.api:app --reload --port 8000
-cd dashboard/web && npm run dev   # in a second terminal
+cd dashboard/web && npm run dev        # in a second terminal
 ```
 
 Approving a proposal:
@@ -168,9 +202,26 @@ python -m pipeline.agent --approve 54       # explicit sign-off on one case
 
 ## A note on the data
 
-The rentals dataset is fully anonymized and the e-commerce dataset is synthetic. The repository ships the generator, not the generated data. No real client record is included here.
+All data in this project is synthetic. `scripts/generate_data.py` produces both datasets, rentals and e-commerce, from a fixed seed, including the planted anomalies and the labels the evals score against. No record comes from a real business. The generated CSVs are not committed; only the two label files the evals need are.
 
-Input records are in Spanish while all system output is in English, which is deliberate: the pipeline reads the data in whatever language the business writes it and reports in the language the reader needs.
+Input records are in Spanish and the system output is meant to be in English: the pipeline reads the data in whatever language the business writes it and reports in the language the reader needs. Some output is still in Spanish (see Limitations).
+
+---
+
+## Limitations
+
+This is a portfolio project on a small synthetic dataset. What the current numbers do and do not show:
+
+- **Small, synthetic data.** 12 contracts over six months: 72 payments and 16 expenses. Results describe this dataset, not production behaviour.
+- **Imbalanced labels.** 72 of the 88 gold labels are `INC-RENT`, so always answering `INC-RENT` already scores 81.8%. Accuracy has to be read against that baseline, and the 63.6% first run described above was below it. `INC-COMM` and `EXP-TAX` never appear as a correct answer, so the evals say nothing about those two categories.
+- **Retrieval is not yet shown to help.** There are six rules and the categorizer retrieves five, so retrieval filters very little. Whether RAG beats putting every rule in the prompt has not been measured yet.
+- **Mock mode is not a quality measure.** The mock extractor labels every payment as rent, so the mock run scores 100% on categorization by construction.
+- **Money at risk double counts.** An unmatched payment and the missing rent it probably settles are both added to the total.
+- **The agent is not deterministic.** In the run shown in the screenshots it labelled the ambiguous 250,000 payment (#71) as `no_match`, where the ground truth expects `needs_review`. Those screenshots also include a payment entered by hand through the form (#74) and repeated agent runs, so they are not exactly reproducible from the generator.
+- **Mixed languages in the output.** Some agent tags and categorization rationales are in Spanish.
+- **Demo-grade API.** `POST /api/payments` has no authentication and CORS allows any origin.
+- **n8n only lands the payment.** The workflow inserts into `payments`; the pipeline steps are run by hand.
+- **No automated tests or CI yet.**
 
 ---
 
