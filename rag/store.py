@@ -52,9 +52,20 @@ def build_index():
     print(f"Upserted {len(records)} rules into namespace '{NAMESPACE}'.")
 
 
+_index = None
+
+
+def _search_index():
+    """Index handle created once per process and reused. Building a new client and index
+    handle on every query added a connection setup to each search."""
+    global _index
+    if _index is None:
+        _index = _pc().Index(INDEX_NAME)
+    return _index
+
+
 def search(query, k=3):
-    pc = _pc()
-    idx = pc.Index(INDEX_NAME)
+    idx = _search_index()
     res = idx.search(namespace=NAMESPACE, query={"top_k": k, "inputs": {"text": query}})
     hits = res["result"]["hits"]
     out = []
