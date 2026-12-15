@@ -1,0 +1,1522 @@
+{
+ "dev:payment-1": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "2654",
+   "notes": "No payer name identified in description. Amount and reference number clearly stated. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from text alone. No rental period indicated; paid date is 2026-01-05 but month being paid for is unclear.",
+   "raw_description": "transferencia recibida 210000 ref 2654"
+  },
+  "usage": {
+   "seconds": 10.505438099964522,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 206
+  }
+ },
+ "dev:payment-2": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "6977",
+   "notes": "Amount and reference clearly stated. Intent assumed to be rent_payment based on context (Argentine property management). However, counterparty/payer name is completely absent from description, and rental period cannot be inferred from paid date alone (2026-02-09). Confidence lowered due to missing payer identification and ambiguous period.",
+   "raw_description": "transferencia recibida 210000 ref 6977"
+  },
+  "usage": {
+   "seconds": 2.3540348000242375,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 215
+  }
+ },
+ "dev:payment-3": {
+  "fields": {
+   "counterparty": "CANO",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-03",
+   "confidence": 0.75,
+   "notes": "Description indicates transfer (TRANSF) from Cano for rent (ALQ=alquiler). Month inferred from payment date (March 2026). Confidence moderate because \"DTO\" is ambiguous (could mean descuento/discount or abbreviation), and no explicit receipt/reference code provided.",
+   "raw_description": "TRANSF CANO ALQ MAR DTO"
+  },
+  "usage": {
+   "seconds": 2.450495700002648,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 216
+  }
+ },
+ "dev:payment-4": {
+  "fields": {
+   "counterparty": "CANO",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.85,
+   "notes": "Clear rent payment (\"PAGO ALQUILER\") for April 2026. Payer identified as CANO. Amount matches file. Confidence slightly reduced because surname alone may not uniquely identify tenant, and \"APRIL\" could theoretically be a name rather than month, though context strongly suggests April month.",
+   "raw_description": "PAGO ALQUILER APRIL CANO"
+  },
+  "usage": {
+   "seconds": 2.8528834999888204,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 217
+  }
+ },
+ "dev:payment-5": {
+  "fields": {
+   "counterparty": "CANO",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "notes": "Clear rent payment (\"PAGO ALQUILER\") for May (\"MAY\") from payer \"CANO\". Period inferred from description and paid date. Confidence slightly reduced because surname alone may not uniquely identify tenant, and \"MAY\" could theoretically be a name rather than month abbreviation, though context strongly suggests May 2026.",
+   "raw_description": "PAGO ALQUILER MAY CANO"
+  },
+  "usage": {
+   "seconds": 2.7911021999898367,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 225
+  }
+ },
+ "dev:payment-6": {
+  "fields": {
+   "counterparty": "CANO",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-06",
+   "confidence": 0.85,
+   "notes": "Clear rent payment (ALQ=alquiler) for June (JUN) from payer CANO. DTO likely refers to discount. Confidence slightly reduced because full legal name of payer not provided, only surname/identifier.",
+   "raw_description": "TRANSF CANO ALQ JUN DTO"
+  },
+  "usage": {
+   "seconds": 2.2623850000090897,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 193
+  }
+ },
+ "dev:payment-7": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.75,
+   "period_month": "2026-01",
+   "notes": "Description indicates rent payment for January (JAN/LUNA). \"TRANSF\" confirms transfer, \"ALQ\" is alquiler (rent), \"DTO\" likely refers to discount. Counterparty not identified in description. Confidence reduced due to missing payer name and ambiguous \"DTO\" reference.",
+   "raw_description": "TRANSF LUNA ALQ JAN DTO"
+  },
+  "usage": {
+   "seconds": 2.4716213999781758,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1005,
+   "output_tokens": 217
+  }
+ },
+ "dev:payment-8": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.75,
+   "period_month": "2026-02",
+   "notes": "Description clearly indicates rent payment for February (ALQ=alquiler/rent, FEB=febrero). Amount and currency match file. Confidence reduced because payer identity is not specified in the description - only \"TRANSF\" (transfer) is noted. Period is clearly February 2026 based on paid date and \"FEB\" reference.",
+   "raw_description": "TRANSF LUNA ALQ FEB"
+  },
+  "usage": {
+   "seconds": 2.481734399974812,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1003,
+   "output_tokens": 222
+  }
+ },
+ "dev:payment-9": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-02",
+   "notes": "Payer name not identified in description. \"Luna\" likely refers to the month (February/lunar month) rather than a person's name. Clear rent payment intent and period (febrero = February 2026), but counterparty is missing which reduces confidence.",
+   "raw_description": "transferencia luna alquiler febrero"
+  },
+  "usage": {
+   "seconds": 2.483939500001725,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 203
+  }
+ },
+ "dev:payment-10": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-03",
+   "notes": "Cash payment (efectivo) for rent (alq) in March (march/luna). Period inferred from payment date and \"march\" reference. Counterparty unknown - description does not identify payer. Confidence lowered due to missing payer identification and abbreviated/informal Spanish text.",
+   "raw_description": "efectivo alq march luna"
+  },
+  "usage": {
+   "seconds": 2.4818511999910697,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 210
+  }
+ },
+ "dev:payment-11": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "8517",
+   "period_month": "2026-04",
+   "notes": "No payer name provided in description. Amount and reference extracted clearly. Period inferred from payment date (2026-04-08), assuming payment for current month. Confidence lowered due to missing counterparty identification and lack of explicit period confirmation.",
+   "raw_description": "transferencia recibida 180000 ref 8517"
+  },
+  "usage": {
+   "seconds": 3.0375701999873854,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 219
+  }
+ },
+ "dev:payment-12": {
+  "fields": {
+   "counterparty": "Luna",
+   "amount": 180000,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "notes": "Cash payment (efectivo) for May rent (alq may). Payer identified as \"Luna\" (likely surname). Period clearly indicated as May 2026 matching payment date. Confidence slightly reduced due to abbreviated Spanish text and single-name payer identification.",
+   "raw_description": "efectivo alq may luna"
+  },
+  "usage": {
+   "seconds": 2.64037850004388,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 202
+  }
+ },
+ "dev:payment-13": {
+  "fields": {
+   "counterparty": "LUNA",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-06",
+   "confidence": 0.85,
+   "notes": "Clear rent payment for June. Payer identified as \"LUNA\" (likely surname). Period explicitly stated as \"JUNE\". Confidence slightly reduced because \"LUNA\" could be a nickname or incomplete name, and no full name or ID provided.",
+   "raw_description": "PAGO ALQUILER JUNE LUNA"
+  },
+  "usage": {
+   "seconds": 2.508796100039035,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1005,
+   "output_tokens": 201
+  }
+ },
+ "dev:payment-14": {
+  "fields": {
+   "counterparty": "BRAVO",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-01",
+   "confidence": 0.85,
+   "reference": "TRANSF BRAVO ALQ JAN DTO",
+   "notes": "Clear rent payment (ALQ = alquiler) from Bravo for January 2026. \"DTO\" likely refers to a discount or deduction. High confidence on payer, amount, and period, though the exact nature of DTO is unclear.",
+   "raw_description": "TRANSF BRAVO ALQ JAN DTO"
+  },
+  "usage": {
+   "seconds": 2.7198732999968342,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 233
+  }
+ },
+ "dev:payment-15": {
+  "fields": {
+   "counterparty": "BRAVO",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-02",
+   "confidence": 0.85,
+   "reference": "TRANSF",
+   "notes": "Clear rent payment (ALQ = alquiler). Payer is BRAVO. Month is February 2026 (FEB). DTO likely means descuento (discount) but doesn't affect core classification. High confidence on intent and period; minor uncertainty on whether DTO affects the amount or is just a note.",
+   "raw_description": "TRANSF BRAVO ALQ FEB DTO"
+  },
+  "usage": {
+   "seconds": 2.6804735000478104,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 238
+  }
+ },
+ "dev:payment-16": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "7252",
+   "notes": "No payer name identified in description. Amount and reference clearly stated. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from text alone. Period cannot be inferred from paid date (2026-03-08) without additional context. Confidence lowered due to missing counterparty and period information.",
+   "raw_description": "transferencia recibida 180000 ref 7252"
+  },
+  "usage": {
+   "seconds": 2.4889617000008,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 215
+  }
+ },
+ "dev:payment-17": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "2876",
+   "notes": "No payer name identified in description. Amount and reference number clearly stated. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from text alone. No rental period indicated; paid date is 2026-04-02 but this may not correspond to the rental month being paid.",
+   "raw_description": "transferencia recibida 180000 ref 2876"
+  },
+  "usage": {
+   "seconds": 2.5645358999609016,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 210
+  }
+ },
+ "dev:payment-18": {
+  "fields": {
+   "counterparty": "BRAVO",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "notes": "Clear rent payment (PAGO ALQUILER) for May (MAY) by Bravo. Confidence slightly reduced because surname only is provided and \"MAY\" could theoretically be ambiguous, though context strongly supports May 2026 given the paid date of 2026-05-03.",
+   "raw_description": "PAGO ALQUILER MAY BRAVO"
+  },
+  "usage": {
+   "seconds": 3.0249086000258103,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 209
+  }
+ },
+ "dev:payment-19": {
+  "fields": {
+   "counterparty": "BRAVO",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-06",
+   "confidence": 0.92,
+   "reference": null,
+   "notes": "Clear rent payment (\"PAGO ALQUILER\") for June 2026. Payer identified as \"BRAVO\" (surname). Month explicitly stated in description and aligns with payment date (2026-06-09). High confidence extraction.",
+   "raw_description": "PAGO ALQUILER JUNE BRAVO"
+  },
+  "usage": {
+   "seconds": 3.7360470999847166,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 221
+  }
+ },
+ "dev:payment-20": {
+  "fields": {
+   "counterparty": "LUNA",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-01",
+   "confidence": 0.85,
+   "notes": "Clear rent payment for January 2026. Payer identified as \"LUNA\" (likely surname). Amount matches file. Confidence slightly reduced due to informal description format and potential ambiguity in whether \"LUNA\" is full name or nickname.",
+   "raw_description": "PAGO ALQUILER JANUARY LUNA"
+  },
+  "usage": {
+   "seconds": 2.329129900026601,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1005,
+   "output_tokens": 201
+  }
+ },
+ "dev:payment-21": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "3646",
+   "notes": "No payer name identified in description. Amount and reference number clearly stated. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from text alone. No rental period indicated; paid date is 2026-02-07 but month being paid for is unclear.",
+   "raw_description": "transferencia recibida 210000 ref 3646"
+  },
+  "usage": {
+   "seconds": 2.86785169999348,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 206
+  }
+ },
+ "dev:payment-22": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "1319",
+   "notes": "No payer name identified in description. Amount and reference clearly stated. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from text alone. No rental period indicated; paid date is 2026-03-09 but this may not correspond to the rental month being paid.",
+   "raw_description": "transferencia recibida 210000 ref 1319"
+  },
+  "usage": {
+   "seconds": 2.4391465000226162,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 209
+  }
+ },
+ "dev:payment-23": {
+  "fields": {
+   "counterparty": "LUNA",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "notes": "Clear rent payment for May (MAY). Payer identified as LUNA (likely surname). Amount matches file. Confidence slightly reduced because full name/legal entity not provided and \"LUNA\" could be a nickname or partial identifier.",
+   "raw_description": "PAGO ALQUILER MAY LUNA"
+  },
+  "usage": {
+   "seconds": 2.471545899985358,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1005,
+   "output_tokens": 198
+  }
+ },
+ "dev:payment-24": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.75,
+   "period_month": "2026-06",
+   "notes": "Description indicates transfer (TRANSF) for June rent (LUNA ALQ JUN). DTO likely refers to discount. Counterparty not identified in description - confidence reduced due to missing payer name. Period clearly indicated as June 2026.",
+   "raw_description": "TRANSF LUNA ALQ JUN DTO"
+  },
+  "usage": {
+   "seconds": 2.6641868999577127,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1005,
+   "output_tokens": 202
+  }
+ },
+ "dev:payment-25": {
+  "fields": {
+   "counterparty": "ORTIZ",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-01",
+   "confidence": 0.95,
+   "notes": "Clear rent payment for January 2026. Payer identified as Ortiz. Amount matches file record. High confidence - explicit \"PAGO ALQUILER\" (rent payment) with clear month and counterparty.",
+   "raw_description": "PAGO ALQUILER JANUARY ORTIZ"
+  },
+  "usage": {
+   "seconds": 2.2844624999561347,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 198
+  }
+ },
+ "dev:payment-26": {
+  "fields": {
+   "counterparty": "ORTIZ",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-02",
+   "confidence": 0.95,
+   "notes": "Clear rent payment for February 2026. Payer identified as ORTIZ. Amount and currency match file record. High confidence.",
+   "raw_description": "PAGO ALQUILER FEBRUARY ORTIZ"
+  },
+  "usage": {
+   "seconds": 2.1679688000003807,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 178
+  }
+ },
+ "dev:payment-27": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "6107",
+   "notes": "Amount and reference clearly stated. Intent assumed to be rent_payment based on context (Argentine property management). However, counterparty/payer name is completely absent from description - only states \"transferencia recibida\" (transfer received). Period cannot be inferred from description or paid date alone. Confidence lowered due to missing payer identification and unclear rental period.",
+   "raw_description": "transferencia recibida 300000 ref 6107"
+  },
+  "usage": {
+   "seconds": 2.7519950999994762,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 221
+  }
+ },
+ "dev:payment-28": {
+  "fields": {
+   "counterparty": "ORTIZ",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.85,
+   "notes": "Clear payer (ORTIZ) and rent intent (ALQ=alquiler). Period inferred from paid date (2026-04-09) and \"APR\" abbreviation. \"DTO\" likely refers to discount but amount on file appears to be net. Confidence slightly reduced due to abbreviations and no explicit receipt code.",
+   "raw_description": "TRANSF ORTIZ ALQ APR DTO"
+  },
+  "usage": {
+   "seconds": 2.5965427000191994,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 222
+  }
+ },
+ "dev:payment-29": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "4681",
+   "notes": "Amount and reference clearly stated. However, payer identity is completely absent from description - only indicates a transfer was received. No rental period information provided. Assuming rent_payment based on context of Argentine property management, but confidence is moderate due to missing counterparty and period details.",
+   "raw_description": "transferencia recibida 300000 ref 4681"
+  },
+  "usage": {
+   "seconds": 2.261235099984333,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 202
+  }
+ },
+ "dev:payment-30": {
+  "fields": {
+   "counterparty": "ORTIZ",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-06",
+   "confidence": 0.85,
+   "notes": "Clear payer (ORTIZ) and month (JUN). ALQ indicates alquiler (rent). DTO likely means descuento (discount). Amount matches file. Confidence slightly reduced due to abbreviations and lack of explicit property/unit identifier.",
+   "raw_description": "TRANSF ORTIZ ALQ JUN DTO"
+  },
+  "usage": {
+   "seconds": 2.387139800004661,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 204
+  }
+ },
+ "dev:payment-31": {
+  "fields": {
+   "counterparty": "BRAVO",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-01",
+   "confidence": 0.85,
+   "reference": "TRANSF BRAVO ALQ JAN DTO",
+   "notes": "Clear rent payment (ALQ=alquiler) from Bravo for January 2026. \"DTO\" likely refers to a discount/deduction but amount on file appears to be final. High confidence on payer, amount, and period, though discount details are not fully explicit.",
+   "raw_description": "TRANSF BRAVO ALQ JAN DTO"
+  },
+  "usage": {
+   "seconds": 2.6286291999858804,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 239
+  }
+ },
+ "dev:payment-32": {
+  "fields": {
+   "counterparty": "BRAVO",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-02",
+   "confidence": 0.92,
+   "reference": null,
+   "notes": "Clear rent payment for February 2026. Payer identified as BRAVO. Amount matches file record. High confidence - explicit \"PAGO ALQUILER\" (rent payment) with month and payer name clearly stated.",
+   "raw_description": "PAGO ALQUILER FEBRUARY BRAVO"
+  },
+  "usage": {
+   "seconds": 2.3832492000074126,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 216
+  }
+ },
+ "dev:payment-33": {
+  "fields": {
+   "counterparty": "BRAVO",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-03",
+   "confidence": 0.85,
+   "reference": "MARCH BRAVO",
+   "notes": "Clear rent payment intent. Payer identified as \"BRAVO\" (likely surname). Period clearly stated as \"MARCH\" (2026-03 inferred from paid date 2026-03-06). Confidence slightly reduced because \"MARCH BRAVO\" could potentially be a property identifier rather than payer name, though rent payment context suggests it's the payer.",
+   "raw_description": "PAGO ALQUILER MARCH BRAVO"
+  },
+  "usage": {
+   "seconds": 2.680347500019707,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 252
+  }
+ },
+ "dev:payment-34": {
+  "fields": {
+   "counterparty": "Bravo",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.75,
+   "notes": "Cash payment (efectivo) for April rent (alq = alquiler). Payer surname \"Bravo\" is clear. Period inferred from \"april\" in description and paid date 2026-04-09. Confidence moderate due to minimal description detail and no explicit receipt/reference code.",
+   "raw_description": "efectivo alq april bravo"
+  },
+  "usage": {
+   "seconds": 2.498365700012073,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 215
+  }
+ },
+ "dev:payment-35": {
+  "fields": {
+   "counterparty": "Bravo",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "notes": "Cash payment (efectivo) for rent (alq). Payer surname \"Bravo\" is clear. Period inferred as May 2026 from \"may\" in description and paid date 2026-05-05. Confidence slightly reduced due to abbreviated/informal description format typical of cash receipts.",
+   "raw_description": "efectivo alq may bravo"
+  },
+  "usage": {
+   "seconds": 2.8693578999955207,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 217
+  }
+ },
+ "dev:payment-36": {
+  "fields": {
+   "counterparty": "Bravo",
+   "amount": 420000,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-06",
+   "confidence": 0.75,
+   "notes": "Cash payment (efectivo) for rent (alq). Month clearly stated as June (june). Payer identified as \"Bravo\" (likely surname). Confidence moderate because description is very brief and informal; no receipt code provided. Assumes \"alq\" = alquiler (rent).",
+   "raw_description": "efectivo alq june bravo"
+  },
+  "usage": {
+   "seconds": 2.436111400020309,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 212
+  }
+ },
+ "dev:payment-37": {
+  "fields": {
+   "counterparty": "Vega",
+   "amount": 210000,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-01",
+   "confidence": 0.75,
+   "notes": "Cash payment (efectivo) for rent (alq). Payer identified as 'Vega' (likely surname). Month clearly stated as January 2026. Confidence moderate due to minimal description and no receipt/reference code provided.",
+   "raw_description": "efectivo alq january vega"
+  },
+  "usage": {
+   "seconds": 2.256085200002417,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 199
+  }
+ },
+ "dev:payment-38": {
+  "fields": {
+   "counterparty": "VEGA",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-02",
+   "confidence": 0.95,
+   "notes": "Clear rent payment for February 2026. Payer identified as VEGA. Amount and currency match file record. High confidence extraction.",
+   "raw_description": "PAGO ALQUILER FEBRUARY VEGA"
+  },
+  "usage": {
+   "seconds": 1.9564772000303492,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 179
+  }
+ },
+ "dev:payment-39": {
+  "fields": {
+   "counterparty": "VEGA",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-03",
+   "confidence": 0.85,
+   "notes": "Clear rent payment (\"PAGO ALQUILER\") for March 2026. Payer identified as VEGA. Amount matches file. Confidence slightly reduced because surname alone is used for counterparty identification without full name.",
+   "raw_description": "PAGO ALQUILER MARCH VEGA"
+  },
+  "usage": {
+   "seconds": 2.0484253999893554,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 199
+  }
+ },
+ "dev:payment-40": {
+  "fields": {
+   "counterparty": "Vega",
+   "amount": 210000,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.75,
+   "notes": "Cash payment (efectivo) for April rent (alq = alquiler). Payer identified as \"Vega\" but could be surname or property identifier. Month clearly stated as April 2026, matching payment date. Confidence moderate due to minimal description and ambiguity around whether Vega is the tenant name or property reference.",
+   "raw_description": "efectivo alq april vega"
+  },
+  "usage": {
+   "seconds": 2.529008400044404,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 220
+  }
+ },
+ "dev:payment-41": {
+  "fields": {
+   "counterparty": "VEGA",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "reference": "TRANSF VEGA ALQ MAYO DTO",
+   "notes": "Clear rent payment (ALQ=alquiler) from Vega for May (MAYO). DTO likely indicates a discount applied. High confidence on payer, amount, and period. Minor uncertainty: DTO could mean something else or affect the actual rental amount.",
+   "raw_description": "TRANSF VEGA ALQ MAYO DTO"
+  },
+  "usage": {
+   "seconds": 2.5332306000054814,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 234
+  }
+ },
+ "dev:payment-42": {
+  "fields": {
+   "counterparty": "VEGA",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-06",
+   "confidence": 0.85,
+   "reference": "TRANSF VEGA ALQ JUN DTO",
+   "notes": "Clear rent payment (ALQ = alquiler) from Vega for June 2026. DTO likely indicates a discount applied. High confidence on payer, amount, and period. Reference preserved as-is from bank description.",
+   "raw_description": "TRANSF VEGA ALQ JUN DTO"
+  },
+  "usage": {
+   "seconds": 2.511853499978315,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 227
+  }
+ },
+ "dev:payment-43": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-01",
+   "notes": "Description indicates rent payment (ALQ=alquiler) for January (JAN). DTO likely refers to a discount. However, payer identity is completely absent from description - only \"REAL\" visible which is insufficient to identify counterparty. Confidence lowered due to missing payer information.",
+   "raw_description": "TRANSF REAL ALQ JAN DTO"
+  },
+  "usage": {
+   "seconds": 2.457380900043063,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1005,
+   "output_tokens": 212
+  }
+ },
+ "dev:payment-44": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-02",
+   "notes": "Cash payment (efectivo) for rent (alq = alquiler). Period inferred as February 2026 from \"february\" in description and paid date 2026-02-05. Payer identity unknown - description does not identify counterparty. Confidence lowered due to missing payer information and informal/abbreviated description.",
+   "raw_description": "efectivo alq february real"
+  },
+  "usage": {
+   "seconds": 2.4528286999557167,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 221
+  }
+ },
+ "dev:payment-45": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-03",
+   "notes": "Description indicates rent payment for March (MAR) with discount (DTO). However, payer identity is completely absent from description - only shows \"TRANSF REAL ALQ\" (transfer, real estate, rent). Confidence lowered due to missing counterparty information and abbreviated/vague description format.",
+   "raw_description": "TRANSF REAL ALQ MAR DTO"
+  },
+  "usage": {
+   "seconds": 2.4667017000028864,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1005,
+   "output_tokens": 214
+  }
+ },
+ "dev:payment-46": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-04",
+   "notes": "Cash payment (efectivo) for April rent (alq = alquiler). Counterparty unknown - description does not identify payer. Period inferred from \"april\" and paid date 2026-04-04. Confidence lowered due to missing payer identification and vague description.",
+   "raw_description": "efectivo alq april real"
+  },
+  "usage": {
+   "seconds": 2.272794699994847,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 212
+  }
+ },
+ "dev:payment-47": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-05",
+   "notes": "Cash payment (efectivo) for May rent (alq may). Period inferred from payment date and \"may\" reference. Counterparty unknown - description does not identify payer. Confidence lowered due to missing payer identification and abbreviated/informal description.",
+   "raw_description": "efectivo alq may real"
+  },
+  "usage": {
+   "seconds": 2.39681369997561,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 204
+  }
+ },
+ "dev:payment-48": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 300000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "3536",
+   "notes": "No payer name identified in description. Amount and currency match file data. Reference number 3536 extracted. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from description alone. No rental period indicated; paid date is 2026-06-09 but month being paid for is unclear.",
+   "raw_description": "transferencia recibida 300000 ref 3536"
+  },
+  "usage": {
+   "seconds": 2.707671299984213,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 214
+  }
+ },
+ "dev:payment-49": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "1958",
+   "notes": "No payer name identified in description. Amount and reference number clearly stated. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from text alone. No rental period indicated; paid date 2026-01-05 suggests January 2026 but period is not explicit.",
+   "raw_description": "transferencia recibida 180000 ref 1958"
+  },
+  "usage": {
+   "seconds": 2.5716377000208013,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 209
+  }
+ },
+ "dev:payment-50": {
+  "fields": {
+   "counterparty": "GOMEZ",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-02",
+   "confidence": 0.95,
+   "notes": "Clear rent payment for February 2026. Payer identified as Gomez. Amount matches file record. High confidence.",
+   "raw_description": "PAGO ALQUILER FEBRUARY GOMEZ"
+  },
+  "usage": {
+   "seconds": 1.9869309000205249,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 176
+  }
+ },
+ "dev:payment-51": {
+  "fields": {
+   "counterparty": "GOMEZ",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-03",
+   "confidence": 0.85,
+   "notes": "Clear rent payment (\"PAGO ALQUILER\") for March 2026. Payer identified as Gomez. Amount matches file. Confidence slightly reduced because \"MARCH\" could theoretically be a first name rather than month, though context (paid on 2026-03-02) strongly supports March as the rental period.",
+   "raw_description": "PAGO ALQUILER MARCH GOMEZ"
+  },
+  "usage": {
+   "seconds": 2.5234006000100635,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 222
+  }
+ },
+ "dev:payment-52": {
+  "fields": {
+   "counterparty": "Gomez",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.75,
+   "notes": "Cash payment (efectivo) for rent (alq = alquiler). Payer surname \"Gomez\" is clear. Period inferred as April 2026 from \"april\" in description and paid date 2026-04-03. Confidence moderate because description is abbreviated/informal and no explicit receipt reference provided.",
+   "raw_description": "efectivo alq april gomez"
+  },
+  "usage": {
+   "seconds": 2.6074213999672793,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 220
+  }
+ },
+ "dev:payment-53": {
+  "fields": {
+   "counterparty": "GOMEZ",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "reference": "TRANSF GOMEZ ALQ MAY DTO",
+   "notes": "Clear payer (GOMEZ) and month (MAY/2026-05). ALQ indicates alquiler (rent). DTO likely abbreviation for descuento (discount) or similar, suggesting possible deduction. High confidence on core fields, slight uncertainty on whether DTO affects the stated amount.",
+   "raw_description": "TRANSF GOMEZ ALQ MAY DTO"
+  },
+  "usage": {
+   "seconds": 3.0507251000381075,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 243
+  }
+ },
+ "dev:payment-54": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.35,
+   "notes": "Transfer reference 00219 provided, but payer identity unknown. Description \"varios conceptos ver detalle\" (various concepts, see details) is vague and does not specify rental period or breakdown. Cannot determine if this is rent, expenses, or mixed payment. Low confidence due to missing payer name and unclear payment purpose/period.",
+   "reference": "00219",
+   "raw_description": "TRF 00219 varios conceptos ver detalle"
+  },
+  "usage": {
+   "seconds": 2.767829000018537,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 215
+  }
+ },
+ "dev:payment-55": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "9565",
+   "notes": "No payer name identified in description. Amount and currency match file data. Reference number 9565 extracted. Payment date is 2026-01-08 but rental period cannot be inferred from description. Assuming rent_payment based on context (Argentine property management), but confidence is moderate due to missing payer identity and period information.",
+   "raw_description": "transferencia recibida 250000 ref 9565"
+  },
+  "usage": {
+   "seconds": 2.5114502999931574,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 216
+  }
+ },
+ "dev:payment-56": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "6147",
+   "notes": "Amount and reference clearly stated. Intent assumed to be rent_payment based on context (Argentine property management). However, counterparty/payer name is completely absent from description, and rental period cannot be inferred from the date or text. Confidence lowered due to missing payer identification and unclear period.",
+   "raw_description": "transferencia recibida 250000 ref 6147"
+  },
+  "usage": {
+   "seconds": 2.331573000003118,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 208
+  }
+ },
+ "dev:payment-57": {
+  "fields": {
+   "counterparty": "Ortiz",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.85,
+   "notes": "Cash payment (efectivo) for April rent (alq = alquiler). Payer identified as Ortiz. Period clearly stated as April 2026. Confidence slightly reduced due to minimal description and no receipt/reference code provided.",
+   "raw_description": "efectivo alq april ortiz"
+  },
+  "usage": {
+   "seconds": 2.1928462999640033,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 201
+  }
+ },
+ "dev:payment-58": {
+  "fields": {
+   "counterparty": "Ortiz",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "notes": "Cash payment (efectivo). Payer surname \"Ortiz\" is clear. Period inferred as May 2026 from \"may\" in description and paid date 2026-05-07. \"alq\" is standard abbreviation for alquiler (rent). Confidence slightly reduced because description is abbreviated and doesn't explicitly state the full name or confirm the exact rental period.",
+   "raw_description": "efectivo alq may ortiz"
+  },
+  "usage": {
+   "seconds": 2.6236408000113443,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 232
+  }
+ },
+ "dev:payment-59": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.55,
+   "reference": "2200",
+   "notes": "Amount and currency match file data. Reference code 2200 extracted. However, payer identity is completely absent from description - only states \"transferencia recibida\" (transfer received). Rental period cannot be inferred from date or description. Assuming rent_payment based on context (Argentine property management), but confidence is low due to missing payer and period information.",
+   "raw_description": "transferencia recibida 250000 ref 2200"
+  },
+  "usage": {
+   "seconds": 2.633240499999374,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 222
+  }
+ },
+ "dev:payment-60": {
+  "fields": {
+   "counterparty": "RIOS",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-01",
+   "confidence": 0.85,
+   "notes": "Clear rent payment for January 2026. Payer identified as \"RIOS\" (likely surname). Amount matches file. Confidence slightly reduced because \"RIOS\" could be a surname or property identifier, and no full name provided.",
+   "raw_description": "PAGO ALQUILER JANUARY RIOS"
+  },
+  "usage": {
+   "seconds": 2.1649993000319228,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 201
+  }
+ },
+ "dev:payment-61": {
+  "fields": {
+   "counterparty": "Rios",
+   "amount": 420000,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-02",
+   "confidence": 0.75,
+   "notes": "Cash payment (efectivo) for rent (alq) in February. Payer surname \"Rios\" is clear. Month inferred from \"february\" in description and paid date 2026-02-07. Confidence moderate because description is minimal and payer identity could be tenant or intermediary.",
+   "raw_description": "efectivo alq february rios"
+  },
+  "usage": {
+   "seconds": 2.462491600017529,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 213
+  }
+ },
+ "dev:payment-62": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "9666",
+   "period_month": "",
+   "notes": "Transfer received with clear amount and reference number. However, payer identity is completely absent from description - only states \"transferencia recibida\" (transfer received). Rental period cannot be inferred from the date or description. Confidence lowered due to missing counterparty and period information.",
+   "raw_description": "transferencia recibida 420000 ref 9666"
+  },
+  "usage": {
+   "seconds": 2.4300177000113763,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 222
+  }
+ },
+ "dev:payment-63": {
+  "fields": {
+   "counterparty": "RIOS",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.75,
+   "reference": "TRANSF RIOS ALQ APR DTO",
+   "notes": "Payer (RIOS) and intent (ALQ=alquiler/rent) are clear. Period inferred from payment date (2026-04-03, likely April rent). Confidence reduced because 'DTO' abbreviation is ambiguous (could mean descuento/discount or something else), and no explicit receipt code provided.",
+   "raw_description": "TRANSF RIOS ALQ APR DTO"
+  },
+  "usage": {
+   "seconds": 2.632713800005149,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 252
+  }
+ },
+ "dev:payment-64": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "3546",
+   "notes": "No payer name identified in description. Amount and reference number are clear. Assumed rent_payment based on context (Argentine property management), but intent cannot be confirmed from text alone. No rental period indicated; paid date is 2026-05-03 but this does not necessarily correspond to the rental month being paid.",
+   "raw_description": "transferencia recibida 420000 ref 3546"
+  },
+  "usage": {
+   "seconds": 2.4129943000152707,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 211
+  }
+ },
+ "dev:payment-65": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 420000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "6617",
+   "notes": "Amount and reference clearly stated. Intent assumed to be rent_payment based on context (Argentine property management). However, counterparty/payer name is completely absent from description - only states \"transferencia recibida\" (transfer received). Rental period cannot be inferred from paid date alone (2026-06-05). Confidence lowered due to missing payer identification and unclear period.",
+   "raw_description": "transferencia recibida 420000 ref 6617"
+  },
+  "usage": {
+   "seconds": 2.5785775000113063,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 227
+  }
+ },
+ "dev:payment-66": {
+  "fields": {
+   "counterparty": "GOMEZ",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-01",
+   "confidence": 0.85,
+   "reference": "TRANSF",
+   "notes": "Clear payer (GOMEZ) and rent intent (ALQ=alquiler). Period inferred from \"JAN\" and paid date 2026-01-09. \"DTO\" likely refers to discount/deduction but amount on file appears to be net. High confidence on core fields.",
+   "raw_description": "TRANSF GOMEZ ALQ JAN DTO"
+  },
+  "usage": {
+   "seconds": 2.553902800020296,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 233
+  }
+ },
+ "dev:payment-67": {
+  "fields": {
+   "counterparty": "GOMEZ",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-02",
+   "confidence": 0.85,
+   "reference": "TRANSF",
+   "notes": "Clear payer (GOMEZ) and month (FEB/febrero). ALQ indicates alquiler (rent). DTO likely means descuento (discount) but does not affect core rent payment classification. High confidence on intent and period.",
+   "raw_description": "TRANSF GOMEZ ALQ FEB DTO"
+  },
+  "usage": {
+   "seconds": 2.5370836000074632,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 220
+  }
+ },
+ "dev:payment-68": {
+  "fields": {
+   "counterparty": "GOMEZ",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-04",
+   "confidence": 0.95,
+   "notes": "Clear rent payment (\"PAGO ALQUILER\") for April 2026. Payer identified as Gomez. Amount matches file record. High confidence extraction.",
+   "raw_description": "PAGO ALQUILER APRIL GOMEZ"
+  },
+  "usage": {
+   "seconds": 1.9826264000148512,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 186
+  }
+ },
+ "dev:payment-69": {
+  "fields": {
+   "counterparty": "GOMEZ",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "period_month": "2026-05",
+   "confidence": 0.85,
+   "reference": "TRANSF",
+   "notes": "Clear payer (GOMEZ) and rental intent (ALQ=alquiler). Period inferred from \"MAY\" and paid date 2026-05-09. \"DTO\" likely refers to discount/deduction but amount on file appears to be net. Confidence slightly reduced due to abbreviations and lack of explicit receipt code.",
+   "raw_description": "TRANSF GOMEZ ALQ MAY DTO"
+  },
+  "usage": {
+   "seconds": 2.632518800033722,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1006,
+   "output_tokens": 242
+  }
+ },
+ "dev:payment-70": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 250000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.6,
+   "reference": "3442",
+   "period_month": "2026-06",
+   "notes": "No payer name identified in description. Amount and reference number (3442) are clear. Period inferred from payment date (2026-06-03), assuming payment is for the current month, but this is an assumption. Confidence lowered due to missing counterparty identification and lack of explicit period confirmation.",
+   "raw_description": "transferencia recibida 250000 ref 3442"
+  },
+  "usage": {
+   "seconds": 2.7374139000312425,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1007,
+   "output_tokens": 232
+  }
+ },
+ "dev:payment-71": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 250000,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-03",
+   "notes": "Transfer clearly marked as rent payment (pago alquiler). Amount and currency match file. No reference code provided (s/ref). Counterparty unknown - no name in description. Period inferred from payment date (2026-03-06) but not explicitly stated in description.",
+   "raw_description": "TRANSF 250000 s/ref pago alquiler"
+  },
+  "usage": {
+   "seconds": 2.5754241999820806,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1009,
+   "output_tokens": 207
+  }
+ },
+ "dev:payment-72": {
+  "fields": {
+   "counterparty": "INQUILINO",
+   "amount": 95000.0,
+   "currency": "ARS",
+   "intent": "rent_payment",
+   "confidence": 0.65,
+   "period_month": "2026-04",
+   "notes": "Payer identified generically as 'INQUILINO' (tenant) with no specific name. Description indicates rent adjustment ('ALQ AJUSTE') but lacks detail ('s/detalle'). Period inferred from payment date (2026-04-18) as likely April 2026, but not explicitly stated. Confidence lowered due to vague payer identification and lack of explicit period confirmation.",
+   "raw_description": "TRANSF INQUILINO ALQ AJUSTE s/detalle"
+  },
+  "usage": {
+   "seconds": 2.636392300017178,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1010,
+   "output_tokens": 238
+  }
+ },
+ "dev:expense-1": {
+  "fields": {
+   "counterparty": "Proveedor Agua",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio agua edificio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-2": {
+  "fields": {
+   "counterparty": "Ascensores SRL",
+   "amount": 42000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "mantenimiento mensual ascensor",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-3": {
+  "fields": {
+   "counterparty": "Proveedor Agua",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio agua edificio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-4": {
+  "fields": {
+   "counterparty": "Ascensores SRL",
+   "amount": 42000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "mantenimiento mensual ascensor",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-5": {
+  "fields": {
+   "counterparty": "Proveedor Agua",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio agua edificio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-6": {
+  "fields": {
+   "counterparty": "Ascensores SRL",
+   "amount": 42000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "mantenimiento mensual ascensor",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-7": {
+  "fields": {
+   "counterparty": "Proveedor Agua",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio agua edificio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-8": {
+  "fields": {
+   "counterparty": "Ascensores SRL",
+   "amount": 42000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "mantenimiento mensual ascensor",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-9": {
+  "fields": {
+   "counterparty": "Limpieza Total",
+   "amount": 25000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "abono mensual limpieza",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-10": {
+  "fields": {
+   "counterparty": "Proveedor Agua",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio agua edificio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-11": {
+  "fields": {
+   "counterparty": "Ascensores SRL",
+   "amount": 42000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "mantenimiento mensual ascensor",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-12": {
+  "fields": {
+   "counterparty": "Limpieza Total",
+   "amount": 25000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "abono mensual limpieza",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-13": {
+  "fields": {
+   "counterparty": "Proveedor Agua",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio agua edificio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-14": {
+  "fields": {
+   "counterparty": "Ascensores SRL",
+   "amount": 42000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "mantenimiento mensual ascensor",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-15": {
+  "fields": {
+   "counterparty": "Limpieza Total",
+   "amount": 25000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "abono mensual limpieza",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "dev:expense-16": {
+  "fields": {
+   "counterparty": "Plomeria Rapida",
+   "amount": 60000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "reparacion cania cocina urgente",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ }
+}

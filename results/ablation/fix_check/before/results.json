@@ -1,0 +1,101 @@
+{
+ "class_counts": {
+  "dev": {
+   "INC-RENT": 72,
+   "EXP-UTIL": 6,
+   "EXP-MAINT": 7,
+   "EXP-SERV": 3
+  }
+ },
+ "sets": {
+  "dev": {
+   "A": {
+    "runs": 1,
+    "accuracy": [
+     1.0
+    ],
+    "macro_f1": [
+     1.0
+    ],
+    "per_class_mean": {
+     "EXP-MAINT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 7
+     },
+     "EXP-SERV": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 3
+     },
+     "EXP-UTIL": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6
+     },
+     "INC-RENT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 72
+     }
+    },
+    "errors": 0,
+    "unstable_cases": 0,
+    "cost_usd": 0.17392200000000002,
+    "cost_usd_per_1000_records": 1.9763863636363637,
+    "latency_s": {
+     "retrieval_p50": 5.4994,
+     "retrieval_p95": 11.2703,
+     "llm_p50": 1.572,
+     "llm_p95": 1.7918,
+     "total_p50": 7.046799999999999,
+     "total_p95": 13.046800000000001
+    }
+   }
+  }
+ },
+ "intent_check": {
+  "dev:INC-RENT (expected 'rent_payment')": {
+   "n": 72,
+   "correct": 72,
+   "got": {
+    "rent_payment": 72
+   }
+  }
+ },
+ "metadata": {
+  "git_commit": "839630f7f3c73890a2252b12ff008a8d4bb1ace8",
+  "git_tree_clean": true,
+  "git_uncommitted": [],
+  "command": "python -m pipeline.ablation --variants A --sets dev --runs 1 --pre-fix --out results/ablation/fix_check/before",
+  "variants": [
+   "A"
+  ],
+  "sets": [
+   "dev"
+  ],
+  "pre_fix": true,
+  "date_utc": "2026-12-15T19:46:58+00:00",
+  "model_requested": "claude-haiku-4-5-20251001",
+  "extract_model_requested": "claude-haiku-4-5-20251001",
+  "models_returned": [
+   "claude-haiku-4-5-20251001"
+  ],
+  "anthropic_sdk": "0.120.2",
+  "pinecone_sdk": "9.1.0",
+  "python": "3.12.0",
+  "temperature": 0.0,
+  "seed": 42,
+  "runs": 1,
+  "k": 5,
+  "embedding_model": "multilingual-e5-large",
+  "price_usd_per_mtok": {
+   "input": 1.0,
+   "output": 5.0
+  }
+ }
+}
