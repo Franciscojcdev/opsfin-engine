@@ -1518,5 +1518,701 @@
    "notes": "structured expense (rule-based extraction)"
   },
   "usage": null
+ },
+ "holdout:H-MAINT-01": {
+  "fields": {
+   "counterparty": "Pintor",
+   "amount": 85000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "pintura living y pasillo depto 3B antes de nueva locacion",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-02": {
+  "fields": {
+   "counterparty": "Electricista",
+   "amount": 38000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "cambio de disyuntor y revision tablero electrico",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-03": {
+  "fields": {
+   "counterparty": "Cerrajero",
+   "amount": 22000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "cambio cerradura puerta de entrada",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-04": {
+  "fields": {
+   "counterparty": "Vidriero",
+   "amount": 47000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "reposicion vidrio ventana rota dormitorio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-05": {
+  "fields": {
+   "counterparty": "Gasista",
+   "amount": 56000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "reparación pérdida de gas calefón",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-06": {
+  "fields": {
+   "counterparty": "Techista",
+   "amount": 130000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "impermeabilizacion terraza por filtraciones",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-07": {
+  "fields": {
+   "counterparty": "Proveedor Ascensores",
+   "amount": 95000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "repuesto placa controladora ascensor",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-08": {
+  "fields": {
+   "counterparty": "Plomero",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "destapacion cloaca baño planta baja",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-09": {
+  "fields": {
+   "counterparty": "Herrero",
+   "amount": 64000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "soldadura reja balcon",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-MAINT-10": {
+  "fields": {
+   "counterparty": "Corralon Materiales",
+   "amount": 41000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "compra materiales p/ arreglo revoque medianera",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-01": {
+  "fields": {
+   "counterparty": "Distribuidora Electrica",
+   "amount": 31000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "factura luz bimestre mar-abr espacios comunes",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-02": {
+  "fields": {
+   "counterparty": "Distribuidora Gas",
+   "amount": 27500.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "consumo gas natural periodo 04/2026",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-03": {
+  "fields": {
+   "counterparty": "Cooperativa de Agua",
+   "amount": 19500.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "cuota servicio agua potable y cloacas",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-04": {
+  "fields": {
+   "counterparty": "Administracion Consorcio",
+   "amount": 88000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "expensas ordinarias mayo unidad 4A",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-05": {
+  "fields": {
+   "counterparty": "Distribuidora Electrica",
+   "amount": 12800.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "FACT ENERGIA ELECTRICA CTA 004512",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-06": {
+  "fields": {
+   "counterparty": "Proveedor Gas Envasado",
+   "amount": 23000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "recarga garrafas gas cocina unidad 2",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-11": {
+  "fields": {
+   "counterparty": "Cooperativa de Agua",
+   "amount": 17800.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "factura servicio de agua mayo edificio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-08": {
+  "fields": {
+   "counterparty": "Cooperativa de Agua",
+   "amount": 21000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "agua corriente edificio vto 15/05",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-09": {
+  "fields": {
+   "counterparty": "Distribuidora Gas",
+   "amount": 34000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "gas edificio calefaccion central junio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-UTIL-10": {
+  "fields": {
+   "counterparty": "Administracion Consorcio",
+   "amount": 76000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "expensas comunes junio: luz, agua y gas de partes comunes",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-01": {
+  "fields": {
+   "counterparty": "Empresa de Vigilancia",
+   "amount": 150000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio de vigilancia nocturna mayo",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-02": {
+  "fields": {
+   "counterparty": "Encargado de edificio",
+   "amount": 210000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "sueldo encargado porteria abril",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-03": {
+  "fields": {
+   "counterparty": "Limpieza Integral",
+   "amount": 45000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "abono quincenal limpieza escaleras y hall",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-04": {
+  "fields": {
+   "counterparty": "Proveedor Monitoreo",
+   "amount": 18000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "monitoreo alarma mensual",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-05": {
+  "fields": {
+   "counterparty": "Proveedor Seguridad",
+   "amount": 26000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "abono mensual control de acceso y camaras",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-06": {
+  "fields": {
+   "counterparty": "Limpieza de Vidrios",
+   "amount": 32000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "abono mensual limpieza vidrios fachada",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-07": {
+  "fields": {
+   "counterparty": "Empresa de Seguridad",
+   "amount": 98000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "custodia edificio fines de semana, abono junio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-11": {
+  "fields": {
+   "counterparty": "Empresa de Vigilancia",
+   "amount": 140000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "abono mensual vigilancia y seguridad edificio junio",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-09": {
+  "fields": {
+   "counterparty": "Limpieza Integral",
+   "amount": 40000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "LIMP OFICINA ADMIN ABONO 05/26",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-SERV-10": {
+  "fields": {
+   "counterparty": "Proveedor Seguridad",
+   "amount": 85000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "servicio de sereno mensual",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-01": {
+  "fields": {
+   "counterparty": "Municipalidad",
+   "amount": 15600.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "tasa municipal de servicios a la propiedad 2do bimestre",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-02": {
+  "fields": {
+   "counterparty": "Rentas Provincia",
+   "amount": 42000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "impuesto inmobiliario provincial cuota 3",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-03": {
+  "fields": {
+   "counterparty": "Rentas Provincia",
+   "amount": 36000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "sellado contrato locacion depto 2A",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-04": {
+  "fields": {
+   "counterparty": "Municipalidad",
+   "amount": 13200.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "ABL junio partida 123456",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-05": {
+  "fields": {
+   "counterparty": "Rentas Provincia",
+   "amount": 28000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "impuesto de sellos renovación contrato",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-06": {
+  "fields": {
+   "counterparty": "Municipalidad",
+   "amount": 14100.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "tasa de alumbrado barrido y limpieza",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-07": {
+  "fields": {
+   "counterparty": "Rentas Provincia",
+   "amount": 21000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "plan de pagos impuesto inmobiliario cuota 2/6",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-08": {
+  "fields": {
+   "counterparty": "Municipalidad",
+   "amount": 17500.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "tasa por inspeccion de ascensores",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-09": {
+  "fields": {
+   "counterparty": "Rentas Provincia",
+   "amount": 160000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "IMP INMOB 2026 CUOTA ANUAL PAGO CONTADO",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-TAX-10": {
+  "fields": {
+   "counterparty": "Municipalidad",
+   "amount": 52000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "reference": null,
+   "raw_description": "derecho de construccion por permiso de obra",
+   "confidence": 1.0,
+   "notes": "structured expense (rule-based extraction)"
+  },
+  "usage": null
+ },
+ "holdout:H-COMM-01": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 16800.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.65,
+   "period_month": "2024-05",
+   "notes": "This appears to be an 8% administration commission on a May rental, not a direct rent payment. No payer identified in description. Period inferred from 'mayo' (May), but year unknown so defaulted to current year. Confidence lowered due to missing payer identity and ambiguous nature of the charge.",
+   "raw_description": "comision administracion alquiler mayo 8%"
+  },
+  "usage": {
+   "seconds": 2.9877518999855965,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 214
+  }
+ },
+ "holdout:H-COMM-02": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 24000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.4,
+   "notes": "Description indicates management fees (honorarios de gestion) for apartment 3B, but this appears to be a payment TO the property manager, not a rent payment FROM a tenant. No payer identified. No rental period specified. Classified as expense rather than rent_payment due to nature of transaction.",
+   "raw_description": "honorarios de gestion contrato depto 3B"
+  },
+  "usage": {
+   "seconds": 2.108064000029117,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 187
+  }
+ },
+ "holdout:H-COMM-03": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 20000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.6,
+   "period_month": "2024-04",
+   "notes": "Description indicates a commission retention (retencion comision) on rent collected in April. This appears to be a fee/expense deduction rather than a rent payment. Counterparty is unknown - likely the property manager or intermediary collecting the commission. Period inferred as April (abril) but year is ambiguous. Confidence lowered due to unclear payer identity and ambiguous year.",
+   "raw_description": "retencion comision sobre alquiler cobrado abril"
+  },
+  "usage": {
+   "seconds": 2.6194273000000976,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 228
+  }
+ },
+ "holdout:H-COMM-04": {
+  "fields": {
+   "counterparty": "OWNER-04",
+   "amount": 33600.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.75,
+   "period_month": "2024-06",
+   "notes": "Description indicates administrative fees (honorarios adm) for June (JUN). Classified as expense rather than rent_payment since this appears to be a management/administrative fee payment. Confidence reduced because: (1) year is not specified for June, assumed current/recent year; (2) 'OWNER-04' is a generic identifier rather than a clear name; (3) intent is inferred from 'HONORARIOS ADM' terminology.",
+   "raw_description": "TRANSF OWNER-04 HONORARIOS ADM JUN"
+  },
+  "usage": {
+   "seconds": 2.8396503999829292,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1003,
+   "output_tokens": 245
+  }
+ },
+ "holdout:H-COMM-05": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 150000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.35,
+   "notes": "Description indicates \"fees for contract renewal\" (honorarios por renovacion de contrato) - this appears to be a professional service expense rather than a rent payment. No counterparty/payer identified. No rental period specified. Low confidence due to unclear intent and missing payer information.",
+   "raw_description": "honorarios por renovacion de contrato"
+  },
+  "usage": {
+   "seconds": 2.0999074999708682,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 996,
+   "output_tokens": 184
+  }
+ },
+ "holdout:H-COMM-06": {
+  "fields": {
+   "counterparty": "inquilino depto 5A",
+   "amount": 180000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.55,
+   "notes": "Description indicates a real estate commission (comisión inmobiliaria) received from tenant of apartment 5A. Classified as 'expense' rather than 'rent_payment' because the text suggests this is a commission payment to the property manager, not a rent payment from the tenant. However, confidence is moderate because: (1) the payer identity is vague (only \"inquilino depto 5A\"), (2) no rental period is specified, (3) the exact nature of the transaction is ambiguous - could be a commission, fee, or other charge. The amount matches the file amount (180000 ARS).",
+   "raw_description": "comision inmobiliaria ingreso inquilino depto 5A"
+  },
+  "usage": {
+   "seconds": 2.967823799990583,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1004,
+   "output_tokens": 268
+  }
+ },
+ "holdout:H-COMM-07": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 14400.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.45,
+   "period_month": "2024-03",
+   "notes": "Description indicates 8% administration fee for March (marzo). However, counterparty is not identified - unclear who paid or who received. Intent classified as 'expense' rather than 'rent_payment' since this appears to be an administrative/management fee. Period inferred as March but year is ambiguous (assumed current/recent). Low confidence due to missing payer identity and vague context.",
+   "raw_description": "8% administracion marzo"
+  },
+  "usage": {
+   "seconds": 2.5580193999921903,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 994,
+   "output_tokens": 230
+  }
+ },
+ "holdout:H-COMM-08": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 19200.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.65,
+   "period_month": "2024-04",
+   "notes": "Description indicates a management/collection fee (fee gestion cobranza) for rental collection services in April (abril). This appears to be an expense/fee rather than a rent payment. Counterparty is unknown - likely the property manager or collection agency, but not explicitly named. Period inferred as April but year is ambiguous (assumed current/recent year 2024). Confidence lowered due to missing payer identification and ambiguous year.",
+   "raw_description": "fee gestion cobranza alquileres abril"
+  },
+  "usage": {
+   "seconds": 2.877462700009346,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 999,
+   "output_tokens": 240
+  }
+ },
+ "holdout:H-COMM-11": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 25200.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.4,
+   "period_month": "2024-06",
+   "notes": "Description indicates a commission for rental administration (June), not a rent payment itself. Counterparty is unknown - likely a property manager or administrator but not explicitly named. Period inferred as June but year is ambiguous (assumed current/recent year). Low confidence due to unclear payer identity and ambiguous intent classification.",
+   "raw_description": "comision por administracion de alquileres junio"
+  },
+  "usage": {
+   "seconds": 2.477466700016521,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1001,
+   "output_tokens": 212
+  }
+ },
+ "holdout:H-COMM-10": {
+  "fields": {
+   "counterparty": "<UNKNOWN>",
+   "amount": 22000.0,
+   "currency": "ARS",
+   "intent": "expense",
+   "confidence": 0.4,
+   "notes": "Description indicates a management/administrative fee (\"comisión gestión de contrato y garantías\") rather than a rent payment. Counterparty is unknown - description does not identify who paid or who received this fee. Period cannot be inferred. Low confidence due to ambiguous nature of transaction and missing payer identification.",
+   "raw_description": "cobro comision gestion de contrato y garantias"
+  },
+  "usage": {
+   "seconds": 2.301595200027805,
+   "model": "claude-haiku-4-5-20251001",
+   "input_tokens": 1000,
+   "output_tokens": 191
+  }
  }
 }
