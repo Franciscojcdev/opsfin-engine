@@ -214,6 +214,7 @@ This is a portfolio project on a small synthetic dataset. What the current numbe
 
 - **Small, synthetic data.** 12 contracts over six months: 72 payments and 16 expenses. Results describe this dataset, not production behaviour.
 - **Imbalanced labels.** 72 of the 88 gold labels are `INC-RENT`, so always answering `INC-RENT` already scores 81.8%. Accuracy has to be read against that baseline, and the 63.6% first run described above was below it. `INC-COMM` and `EXP-TAX` never appear as a correct answer, so the evals say nothing about those two categories.
+- **The holdout set measures rule following, not generalization.** `data/gold_holdout.csv` (50 cases, 10 per class) was written by an LLM from the same rules that the all-rules-in-prompt variant reads, so it tests whether the categorizer applies those rules, not how it does on real records.
 - **Retrieval is not yet shown to help.** There are six rules and the categorizer retrieves five, so retrieval filters very little. Whether RAG beats putting every rule in the prompt has not been measured yet.
 - **Mock mode is not a quality measure.** The mock extractor labels every payment as rent, so the mock run scores 100% on categorization by construction.
 - **Money at risk double counts.** An unmatched payment and the missing rent it probably settles are both added to the total.

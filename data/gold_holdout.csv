@@ -1,0 +1,51 @@
+case_id,doc_type,counterparty,amount,raw_description,gold_code,justification
+H-MAINT-01,expense,Pintor,85000,pintura living y pasillo depto 3B antes de nueva locacion,EXP-MAINT,Pintura del inmueble: la regla EXP-MAINT nombra 'pintura'.
+H-MAINT-02,expense,Electricista,38000,cambio de disyuntor y revision tablero electrico,EXP-MAINT,"Reparacion electrica, no consumo. Ojo: 'electrico' aparece tambien en EXP-UTIL, pero ahi es la factura de luz."
+H-MAINT-03,expense,Cerrajero,22000,cambio cerradura puerta de entrada,EXP-MAINT,Arreglo del inmueble. 'Cerradura' no aparece en ninguna regla: prueba generalizacion.
+H-MAINT-04,expense,Vidriero,47000,reposicion vidrio ventana rota dormitorio,EXP-MAINT,Reparacion de un dano. Sin palabras clave de la regla.
+H-MAINT-05,expense,Gasista,56000,reparación pérdida de gas calefón,EXP-MAINT,"Es una reparacion, no el servicio de gas. Ojo: 'gas' es palabra clave de EXP-UTIL. Con acentos a proposito."
+H-MAINT-06,expense,Techista,130000,impermeabilizacion terraza por filtraciones,EXP-MAINT,Obra de reparacion del edificio: la regla EXP-MAINT nombra 'obra' y 'arreglos'.
+H-MAINT-07,expense,Proveedor Ascensores,95000,repuesto placa controladora ascensor,EXP-MAINT,Repuesto para reparar el ascensor: 'mantenimiento de ascensores' esta en EXP-MAINT.
+H-MAINT-08,expense,Plomero,18000,destapacion cloaca baño planta baja,EXP-MAINT,"Plomeria. Ojo: 'cloaca' puede sonar a servicio de agua (EXP-UTIL), pero es un trabajo de reparacion."
+H-MAINT-09,expense,Herrero,64000,soldadura reja balcon,EXP-MAINT,Arreglo de herreria del inmueble. Sin palabras clave de la regla.
+H-MAINT-10,expense,Corralon Materiales,41000,compra materiales p/ arreglo revoque medianera,EXP-MAINT,Materiales para un arreglo: el gasto es de reparacion aunque el proveedor venda materiales.
+H-UTIL-01,expense,Distribuidora Electrica,31000,factura luz bimestre mar-abr espacios comunes,EXP-UTIL,Consumo de luz: 'luz' esta en EXP-UTIL.
+H-UTIL-02,expense,Distribuidora Gas,27500,consumo gas natural periodo 04/2026,EXP-UTIL,Consumo de gas: 'gas' esta en EXP-UTIL.
+H-UTIL-03,expense,Cooperativa de Agua,19500,cuota servicio agua potable y cloacas,EXP-UTIL,"Factura del servicio de agua. 'Cloacas' aca es parte de la factura del servicio, no una reparacion."
+H-UTIL-04,expense,Administracion Consorcio,88000,expensas ordinarias mayo unidad 4A,EXP-UTIL,La regla EXP-UTIL nombra 'expensas' textualmente. Confirmado en revision aunque las expensas ordinarias cubren mas que servicios basicos.
+H-UTIL-05,expense,Distribuidora Electrica,12800,FACT ENERGIA ELECTRICA CTA 004512,EXP-UTIL,"Factura de energia (consumo), en formato de extracto bancario."
+H-UTIL-06,expense,Proveedor Gas Envasado,23000,recarga garrafas gas cocina unidad 2,EXP-UTIL,Suministro de gas para el inmueble: servicio basico aunque no sea por red.
+H-UTIL-11,expense,Cooperativa de Agua,17800,factura servicio de agua mayo edificio,EXP-UTIL,"Factura del servicio de agua: 'agua' esta en EXP-UTIL. Reemplaza a H-UTIL-07 (reconexion de luz), descartado por ambiguo."
+H-UTIL-08,expense,Cooperativa de Agua,21000,agua corriente edificio vto 15/05,EXP-UTIL,Factura de agua del edificio.
+H-UTIL-09,expense,Distribuidora Gas,34000,gas edificio calefaccion central junio,EXP-UTIL,Consumo de gas de la calefaccion central.
+H-UTIL-10,expense,Administracion Consorcio,76000,"expensas comunes junio: luz, agua y gas de partes comunes",EXP-UTIL,Expensas que detallan servicios basicos: caso claro de EXP-UTIL.
+H-SERV-01,expense,Empresa de Vigilancia,150000,servicio de vigilancia nocturna mayo,EXP-SERV,'Vigilancia' esta en EXP-SERV.
+H-SERV-02,expense,Encargado de edificio,210000,sueldo encargado porteria abril,EXP-SERV,'Porteria' esta en EXP-SERV.
+H-SERV-03,expense,Limpieza Integral,45000,abono quincenal limpieza escaleras y hall,EXP-SERV,Limpieza recurrente contratada: EXP-SERV.
+H-SERV-04,expense,Proveedor Monitoreo,18000,monitoreo alarma mensual,EXP-SERV,Seguridad contratada en forma recurrente. 'Alarma' no esta en la regla.
+H-SERV-05,expense,Proveedor Seguridad,26000,abono mensual control de acceso y camaras,EXP-SERV,Abono mensual de seguridad prestado por terceros.
+H-SERV-06,expense,Limpieza de Vidrios,32000,abono mensual limpieza vidrios fachada,EXP-SERV,Limpieza recurrente contratada.
+H-SERV-07,expense,Empresa de Seguridad,98000,"custodia edificio fines de semana, abono junio",EXP-SERV,Seguridad recurrente. 'Custodia' no esta en la regla.
+H-SERV-11,expense,Empresa de Vigilancia,140000,abono mensual vigilancia y seguridad edificio junio,EXP-SERV,"Abono mensual de vigilancia y seguridad: ambas estan en EXP-SERV. Reemplaza a H-SERV-08 (reemplazo puntual de porteria), descartado por ambiguo."
+H-SERV-09,expense,Limpieza Integral,40000,LIMP OFICINA ADMIN ABONO 05/26,EXP-SERV,"Abono de limpieza, en formato abreviado de extracto."
+H-SERV-10,expense,Proveedor Seguridad,85000,servicio de sereno mensual,EXP-SERV,Vigilancia con otro nombre ('sereno'): prueba generalizacion.
+H-TAX-01,expense,Municipalidad,15600,tasa municipal de servicios a la propiedad 2do bimestre,EXP-TAX,La regla EXP-TAX nombra 'tasas de servicios'. Ojo: 'servicios' es palabra clave de EXP-SERV y EXP-UTIL.
+H-TAX-02,expense,Rentas Provincia,42000,impuesto inmobiliario provincial cuota 3,EXP-TAX,'Impuesto inmobiliario' esta en EXP-TAX.
+H-TAX-03,expense,Rentas Provincia,36000,sellado contrato locacion depto 2A,EXP-TAX,'Sellado de contratos' esta en EXP-TAX.
+H-TAX-04,expense,Municipalidad,13200,ABL junio partida 123456,EXP-TAX,'ABL' esta en EXP-TAX.
+H-TAX-05,expense,Rentas Provincia,28000,impuesto de sellos renovación contrato,EXP-TAX,Impuesto de sellos: carga fiscal.
+H-TAX-06,expense,Municipalidad,14100,tasa de alumbrado barrido y limpieza,EXP-TAX,Es el nombre largo del ABL. Ojo: 'limpieza' es palabra clave de EXP-SERV.
+H-TAX-07,expense,Rentas Provincia,21000,plan de pagos impuesto inmobiliario cuota 2/6,EXP-TAX,Cuota de un plan de pagos de un impuesto: sigue siendo impuesto.
+H-TAX-08,expense,Municipalidad,17500,tasa por inspeccion de ascensores,EXP-TAX,Tasa municipal. Ojo: 'ascensores' es palabra clave de EXP-MAINT.
+H-TAX-09,expense,Rentas Provincia,160000,IMP INMOB 2026 CUOTA ANUAL PAGO CONTADO,EXP-TAX,"Impuesto inmobiliario anual, en formato abreviado de extracto."
+H-TAX-10,expense,Municipalidad,52000,derecho de construccion por permiso de obra,EXP-TAX,Tasa municipal por permiso. Ojo: 'obra' es palabra clave de EXP-MAINT.
+H-COMM-01,payment,Owner-02,16800,comision administracion alquiler mayo 8%,INC-COMM,Comision por administrar el contrato: INC-COMM. Ojo: menciona 'alquiler'.
+H-COMM-02,payment,Owner-05,24000,honorarios de gestion contrato depto 3B,INC-COMM,'Honorarios de gestion' esta en INC-COMM.
+H-COMM-03,payment,Owner-01,20000,retencion comision sobre alquiler cobrado abril,INC-COMM,"Es el porcentaje que retiene la inmobiliaria, no el alquiler del inquilino. Ojo: 'alquiler cobrado' empuja a INC-RENT."
+H-COMM-04,payment,Owner-04,33600,TRANSF OWNER-04 HONORARIOS ADM JUN,INC-COMM,"Honorarios de administracion, en formato de transferencia como los pagos de alquiler."
+H-COMM-05,payment,Owner-06,150000,honorarios por renovacion de contrato,INC-COMM,Honorarios de la inmobiliaria por gestionar la renovacion.
+H-COMM-06,payment,Tenant-13,180000,comision inmobiliaria ingreso inquilino depto 5A,INC-COMM,"Comision que paga el inquilino al entrar. Ojo: el pagador es un inquilino, lo que empuja a INC-RENT."
+H-COMM-07,payment,Owner-03,14400,8% administracion marzo,INC-COMM,"Porcentaje de administracion, descripcion minima."
+H-COMM-08,payment,Owner-02,19200,fee gestion cobranza alquileres abril,INC-COMM,Cobro por gestionar la cobranza. Mezcla ingles ('fee') y espanol.
+H-COMM-11,payment,Owner-06,25200,comision por administracion de alquileres junio,INC-COMM,"Comision por administrar el contrato: INC-COMM. Reemplaza a H-COMM-09 (honorarios de tasacion), descartado por ambiguo."
+H-COMM-10,payment,Owner-01,22000,cobro comision gestion de contrato y garantias,INC-COMM,Comision por gestion del contrato.

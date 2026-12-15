@@ -43,6 +43,7 @@ desktop.ini
 data/*.csv
 !data/gold_categories.csv
 !data/ground_truth_anomalies.csv
+!data/gold_holdout.csv
 exports/
 *.sqlite3
 *.db
