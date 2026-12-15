@@ -55,6 +55,7 @@ DATA = ROOT / "data"
 OUT = ROOT / "results" / "ablation"
 EXTRACT_CACHE = OUT / "extractions.json"   # shared by every run, so all see the same inputs
 HYPOTHESES = OUT / "HYPOTHESES.md"
+RUN_NOTES = OUT / "RUN_NOTES.md"           # setup facts (index rebuild, client reuse), dated
 
 SEED = 42
 RUNS = 3
@@ -418,6 +419,13 @@ def hypotheses_block():
     return [f"## Pre-registration (last changed in commit {commit}, sha256 {sha})", ""] + body + [""]
 
 
+def run_notes_block():
+    if not RUN_NOTES.exists():
+        return []
+    lines = RUN_NOTES.read_text(encoding="utf-8").splitlines()
+    return [ln.replace("# ", "## ", 1) if ln.startswith("# ") else ln for ln in lines] + [""]
+
+
 def write_report(res, out_dir):
     md = res["metadata"]
     L = ["# Categorization ablation: RAG vs all rules in the prompt", "",
@@ -430,7 +438,7 @@ def write_report(res, out_dir):
          f"embedding `{md['embedding_model']}`, run on {md['date_utc']}.", "",
          "## Cases per class", "",
          "Small classes: on a class with n cases, one error moves its recall by 1/n.", ""]
-    L = L[:4] + hypotheses_block() + L[4:]
+    L = L[:4] + run_notes_block() + hypotheses_block() + L[4:]
     for s, counts in res["class_counts"].items():
         L.append(f"- **{s}** ({sum(counts.values())}): " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
     for s, variants in res["sets"].items():

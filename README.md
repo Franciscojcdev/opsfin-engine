@@ -69,7 +69,14 @@ This is what makes the output usable in a finance context. The model adds speed 
 
 Classification quality is measured against a gold-labelled dataset rather than assessed by eye. The evals harness scores overall and per-class accuracy and lists the misses.
 
-The first real run scored 63.6% overall: expense categories were perfect, but rent payments were being mislabelled because retrieval was not surfacing the right rule, so the model picked the least-bad option available to it. The fix followed from the evidence rather than from intuition: widen retrieval, strengthen the rule with explicit signals, and feed the extractor's inferred intent into the categorization prompt as a direction signal.
+The first real run scored 63.6% overall (56 of 88), below the 81.8% that always answering `INC-RENT` would get. Expense categories were all correct; the misses were rent payments. **The cause was not determined.** Two hypotheses, neither tested:
+
+- Payment extractions did not carry the payment's description, so the categorizer saw only the payer's name. This bug was later fixed (commit `cdff49d`).
+- The Pinecone index held an older text of the `INC-RENT` rule than the one in `rag/rules.py`. It was found and rebuilt later.
+
+After that run, retrieval was widened to five rules, the `INC-RENT` rule got explicit signals and examples, and the extractor's intent was added to the categorization prompt.
+
+With the current code (description fix applied, index rebuilt), the categorizer scores **88 of 88 on the dev set** (one run, temperature 0, measured with `pipeline/ablation.py`, results in `results/ablation/fix_check/after`). That number shows little: 72 of the 88 cases are `INC-RENT`, and the set has no `INC-COMM` or `EXP-TAX` cases. The same run without the description fix also scored 88 of 88, so on this set the fix changed no prediction. The balanced holdout set is where the categorizer is actually tested.
 
 Changing a prompt without a number to check it against is guesswork. The harness is what turns it into engineering.
 
@@ -213,7 +220,7 @@ Input records are in Spanish and the system output is meant to be in English: th
 This is a portfolio project on a small synthetic dataset. What the current numbers do and do not show:
 
 - **Small, synthetic data.** 12 contracts over six months: 72 payments and 16 expenses. Results describe this dataset, not production behaviour.
-- **Imbalanced labels.** 72 of the 88 gold labels are `INC-RENT`, so always answering `INC-RENT` already scores 81.8%. Accuracy has to be read against that baseline, and the 63.6% first run described above was below it. `INC-COMM` and `EXP-TAX` never appear as a correct answer, so the evals say nothing about those two categories.
+- **Imbalanced labels.** 72 of the 88 gold labels are `INC-RENT`, so always answering `INC-RENT` already scores 81.8%. Accuracy has to be read against that baseline: the 63.6% first run described above was below it, and the current 88 of 88 is only 16 cases above it. `INC-COMM` and `EXP-TAX` never appear as a correct answer, so the evals say nothing about those two categories.
 - **The holdout set measures rule following, not generalization.** `data/gold_holdout.csv` (50 cases, 10 per class) was written by an LLM from the same rules that the all-rules-in-prompt variant reads, so it tests whether the categorizer applies those rules, not how it does on real records.
 - **Retrieval is not yet shown to help.** There are six rules and the categorizer retrieves five, so retrieval filters very little. Whether RAG beats putting every rule in the prompt has not been measured yet.
 - **Mock mode is not a quality measure.** The mock extractor labels every payment as rent, so the mock run scores 100% on categorization by construction.
