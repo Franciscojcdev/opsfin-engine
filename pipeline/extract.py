@@ -94,6 +94,7 @@ def heuristic(payload):
         "intent": "rent_payment",
         "confidence": 0.35 if vague else 0.9,
         "notes": "heuristic mock; vague description" if vague else "heuristic mock",
+        "raw_description": raw,
     }
 
 
@@ -109,7 +110,9 @@ def call_claude(client, payload):
     )
     for block in resp.content:
         if block.type == "tool_use":
-            return dict(block.input)
+            # The tool schema has no raw_description, but categorization reads it from these
+            # fields. Without it, payments were categorized from the counterparty name alone.
+            return {**dict(block.input), "raw_description": payload.get("raw_description", "")}
     raise RuntimeError("No tool_use block returned")
 
 
