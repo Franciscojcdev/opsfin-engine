@@ -184,7 +184,7 @@ def add_expense(prop_id, vendor, cat_code, amount, edate, recurring, raw):
 
 
 for m in MONTHS:
-    add_expense(1, "Aguas Cordobesas", "EXP-UTIL", 18000, (m + timedelta(days=5)).isoformat(),
+    add_expense(1, "Proveedor Agua", "EXP-UTIL", 18000, (m + timedelta(days=5)).isoformat(),
                 True, "servicio agua edificio")
     add_expense(3, "Ascensores SRL", "EXP-MAINT", 42000, (m + timedelta(days=12)).isoformat(),
                 True, "mantenimiento mensual ascensor")
