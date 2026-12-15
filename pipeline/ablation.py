@@ -157,6 +157,31 @@ def pct(values, q):
     return s[min(len(s) - 1, max(0, round(q / 100 * len(s)) - 1))]
 
 
+def wilson(k, n, z=1.96):
+    """Wilson score 95% interval for k successes in n trials. Unlike the normal
+    approximation it stays inside [0, 1] and is not zero-width at 0/n or n/n."""
+    if n == 0:
+        return [0.0, 0.0]
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return [max(0.0, centre - half), min(1.0, centre + half)]
+
+
+def per_case(vr):
+    """One prediction per case: the most common label over its runs (ties go to the
+    earliest run). Cases are the independent units; repeated runs of the same case are not."""
+    by_case = defaultdict(list)
+    for r in sorted(vr, key=lambda r: r["run"]):
+        by_case[r["case_id"]].append(r["pred"])
+    out = {}
+    for cid, preds in by_case.items():
+        counts = Counter(preds)
+        top = max(counts.values())
+        out[cid] = next(p for p in preds if counts[p] == top)
+    return out
+
+
 # ------------------------------------------------------------------ estimate (no API)
 def estimate(cases, runs=RUNS, n_llm_variants=2, n_rag=1):
     """Upper-bound token estimate from the real prompt text (about 3.5 characters per token,
@@ -270,6 +295,8 @@ def parse_args():
     ap.add_argument("--runs", type=int, default=RUNS)
     ap.add_argument("--pre-fix", action="store_true",
                     help="categorize payments without raw_description, as before commit cdff49d")
+    ap.add_argument("--report-only", action="store_true",
+                    help="rebuild results.json and REPORT.md from the predictions.csv in --out, no API calls")
     ap.add_argument("--out", default=str(OUT), help="output folder (extractions are always cached in results/ablation)")
     return ap.parse_args()
 
@@ -285,6 +312,9 @@ def main():
         return
     out_dir = Path(args.out).resolve()
     git = git_state()       # before writing anything
+    if args.report_only:
+        report_only(cases, out_dir, git)
+        return
 
     import anthropic
     import pinecone
@@ -349,6 +379,35 @@ def main():
         print("WARNING: the tree was not clean; results.json lists the uncommitted files.")
 
 
+def report_only(cases, out_dir, git):
+    """Recompute metrics from saved predictions. The run's metadata is kept as it was;
+    the regeneration is recorded next to it."""
+    old = json.loads((out_dir / "results.json").read_text(encoding="utf-8"))
+    md = old["metadata"]
+    rows = []
+    with open(out_dir / "predictions.csv", newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            for k in ("confidence", "retrieval_s", "llm_s"):
+                r[k] = float(r[k]) if r[k] != "" else None
+            for k in ("input_tokens", "output_tokens", "run"):
+                r[k] = int(r[k]) if r[k] != "" else None
+            r["retrieval_s"] = r["retrieval_s"] or 0.0
+            r["model"] = r["model"] or None
+            rows.append(r)
+    cases = [c for c in cases if c["set"] in md["sets"]]
+    frozen = json.loads(EXTRACT_CACHE.read_text(encoding="utf-8"))
+    results = summarize(cases, rows, frozen, md["sets"], md["variants"])
+    if "A" in md["variants"] and "B" in md["variants"]:
+        results["paired_a_vs_b"] = {s: mcnemar(cases, rows, s) for s in md["sets"]}
+    md["report_regenerated"] = {"date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                "git_commit": git["commit"], "git_tree_clean": git["tree_clean"],
+                                "git_uncommitted": git["uncommitted"]}
+    results["metadata"] = md
+    (out_dir / "results.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
+    write_report(results, out_dir)
+    print(f"Rebuilt {out_dir / 'results.json'} and REPORT.md from predictions.csv (no API calls).")
+
+
 def summarize(cases, rows, frozen, sets, variants):
     out = {"class_counts": {}, "sets": {}, "intent_check": {}}
     for s in sets:
@@ -371,7 +430,18 @@ def summarize(cases, rows, frozen, sets, variants):
             cost = in_tok / 1e6 * PRICE_IN + out_tok / 1e6 * PRICE_OUT
             n_calls = sum(1 for r in vr if r["input_tokens"] is not None)
             total_s = [r["retrieval_s"] + (r["llm_s"] or 0) for r in vr if r["llm_s"] is not None]
+            maj = per_case(vr)
+            gold_of = {c["case_id"]: c["gold"] for c in set_cases}
+            ids = [c["case_id"] for c in set_cases if c["case_id"] in maj]
+            cm = metrics([gold_of[i] for i in ids], [maj[i] for i in ids], labels)
+            n_ok = sum(gold_of[i] == maj[i] for i in ids)
+            for lab, d in cm["per_class"].items():
+                tp = round(d["recall"] * d["support"])
+                d["recall_wilson95"] = wilson(tp, d["support"])
             out["sets"][s][v] = {
+                "case_level": {"n_cases": len(ids), "correct": n_ok, "accuracy": cm["accuracy"],
+                               "accuracy_wilson95": wilson(n_ok, len(ids)),
+                               "macro_f1": cm["macro_f1"], "per_class": cm["per_class"]},
                 "runs": len(runs),
                 "accuracy": [m["accuracy"] for m in per_run],
                 "macro_f1": [m["macro_f1"] for m in per_run],
@@ -431,36 +501,48 @@ def write_report(res, out_dir):
     L = ["# Categorization ablation: RAG vs all rules in the prompt", "",
          f"Command: `{md['command']}`. Commit `{md['git_commit'][:7]}`, tree "
          f"{'clean' if md['git_tree_clean'] else 'NOT clean (see results.json)'}."
+         + (f" Report rebuilt from predictions.csv at commit `{md['report_regenerated']['git_commit'][:7]}`, no new API calls."
+            if md.get("report_regenerated") else "")
          + (" **Payments categorized without raw_description (pre-fix simulation).**" if md["pre_fix"] else ""), "",
          f"Model `{md['model_requested']}` (returned: {', '.join(md['models_returned'])}), "
          f"anthropic SDK {md['anthropic_sdk']}, pinecone SDK {md['pinecone_sdk']}, Python {md['python']}, "
          f"temperature {md['temperature']}, seed {md['seed']}, {md['runs']} runs, k={md['k']}, "
          f"embedding `{md['embedding_model']}`, run on {md['date_utc']}.", "",
          "## Cases per class", "",
-         "Small classes: on a class with n cases, one error moves its recall by 1/n.", ""]
+         "Small classes: on a class with n cases, one error moves its recall by 1/n.", "",
+         "## How to read the intervals", "",
+         "Accuracy, macro-F1 and per-class metrics are computed on unique cases: each case counts once,",
+         "with the label it got in most of its runs. Intervals are Wilson 95% intervals over those cases.",
+         "The repeated runs are not used to narrow the interval: they send the same inputs to the same",
+         "model at temperature 0, so they measure run-to-run variation (the Unstable cases column), not",
+         "how the categorizer does on cases it has not seen. Counting 3 runs of 50 cases as 150 trials",
+         "would make the interval look narrower than the data supports. Per-run numbers are in",
+         "results.json. Macro-F1 has no interval here: it is not a single proportion.", ""]
     L = L[:4] + run_notes_block() + hypotheses_block() + L[4:]
     for s, counts in res["class_counts"].items():
         L.append(f"- **{s}** ({sum(counts.values())}): " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
     for s, variants in res["sets"].items():
         L += ["", f"## {s}", "",
-              "| Variant | Accuracy (mean, min-max) | Macro-F1 (mean, min-max) | Unstable cases | Errors | Cost USD | USD / 1000 | Latency p50 / p95 s |",
+              "| Variant | Accuracy, cases correct (Wilson 95%) | Macro-F1 | Unstable cases | Errors | Cost USD | USD / 1000 | Latency p50 / p95 s |",
               "|---|---|---|---|---|---|---|---|"]
         for v, d in variants.items():
-            def mm(xs):
-                return f"{sum(xs) / len(xs):.3f} ({min(xs):.3f}-{max(xs):.3f})"
+            cl = d["case_level"]
+            lo, hi = cl["accuracy_wilson95"]
             lat = d["latency_s"]
             lat_s = f"{lat['total_p50']:.2f} / {lat['total_p95']:.2f}" if lat["total_p50"] is not None else "-"
-            L.append(f"| {v} | {mm(d['accuracy'])} | {mm(d['macro_f1'])} | {d['unstable_cases']} | "
-                     f"{d['errors']} | {d['cost_usd']:.4f} | {d['cost_usd_per_1000_records']:.3f} | {lat_s} |")
-        L += ["", "| Class | n | " + " | ".join(f"{v} P / R / F1" for v in variants) + " |",
+            L.append(f"| {v} | {cl['accuracy']:.3f}, {cl['correct']}/{cl['n_cases']} ({lo:.3f}-{hi:.3f}) | "
+                     f"{cl['macro_f1']:.3f} | {d['unstable_cases']} | {d['errors']} | {d['cost_usd']:.4f} | "
+                     f"{d['cost_usd_per_1000_records']:.3f} | {lat_s} |")
+        L += ["", "| Class | n | " + " | ".join(f"{v} P / R / F1, recall Wilson 95%" for v in variants) + " |",
               "|---|---|" + "---|" * len(variants)]
-        for lab in sorted(next(iter(variants.values()))["per_class_mean"]):
+        first = next(iter(variants.values()))["case_level"]["per_class"]
+        for lab in sorted(first):
             cells = []
             for v, d in variants.items():
-                p = d["per_class_mean"][lab]
-                cells.append(f"{p['precision']:.2f} / {p['recall']:.2f} / {p['f1']:.2f}")
-            n = next(iter(variants.values()))["per_class_mean"][lab]["support"]
-            L.append(f"| {lab} | {n} | " + " | ".join(cells) + " |")
+                p = d["case_level"]["per_class"][lab]
+                lo, hi = p["recall_wilson95"]
+                cells.append(f"{p['precision']:.2f} / {p['recall']:.2f} / {p['f1']:.2f}, {lo:.2f}-{hi:.2f}")
+            L.append(f"| {lab} | {first[lab]['support']} | " + " | ".join(cells) + " |")
     for s, d in res.get("paired_a_vs_b", {}).items():
         L += ["", f"## Paired A vs B on {s} (majority of runs per case, exact McNemar)", "",
               f"- A right, B wrong: {len(d['a_right_b_wrong'])} {d['a_right_b_wrong']}",
