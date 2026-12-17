@@ -18,8 +18,9 @@ button.refresh:hover { background: var(--line); }
 
 .grid { display: grid; gap: 16px; }
 .kpis { grid-template-columns: repeat(4, 1fr); margin-bottom: 16px; }
+.kpis.five { grid-template-columns: repeat(5, 1fr); }
 .two { grid-template-columns: 1fr 1fr; margin-bottom: 16px; }
-@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .kpis, .kpis.five { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
 .card h2 { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase;

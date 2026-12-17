@@ -24,7 +24,7 @@ function AnomalyBars({ rows }) {
   const max = Math.max(1, ...withImpact.map((r) => r.impact))
   return (
     <div className="card">
-      <h2>Money at risk by anomaly</h2>
+      <h2>Amount by anomaly type</h2>
       {withImpact.map((r) => (
         <div className="bar-row" key={r.type}>
           <div className="bar-label">{label(r.type)}</div>
@@ -96,11 +96,12 @@ function RentalsView({ d }) {
   const k = d.kpis
   return (
     <>
-      <div className="grid kpis">
+      <div className="grid kpis five">
         <Kpi label="Collection rate" value={`${k.collection_rate}%`} cls="green" note={`${money(k.total_collected)} of ${money(k.total_due)}`} />
         <Kpi label="Outstanding AR" value={money(k.outstanding_ar)} note="expected minus collected" />
-        <Kpi label="Money at risk" value={money(k.money_at_risk)} cls="red" note="across open anomalies" />
-        <Kpi label="Open anomalies" value={k.open_anomalies} cls="amber" note="awaiting review" />
+        <Kpi label="Money at risk" value={money(k.money_at_risk)} cls="red" note="unpaid rent, duplicates, zombie charges" />
+        <Kpi label="Unassigned cash" value={money(k.unassigned_cash)} cls="amber" note="received, no contract yet" />
+        <Kpi label="Unresolved anomalies" value={k.unresolved_anomalies} cls="amber" note="open or escalated" />
       </div>
       <div className="grid two">
         <AnomalyBars rows={d.anomalies_by_type} />

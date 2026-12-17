@@ -15,16 +15,28 @@ def _payload(p):
     return p if isinstance(p, dict) else json.loads(p)
 
 
+# Money the business stands to lose: rent not collected, duplicates to refund, charges that
+# should not be paid. An unmatched payment is not in this list: it is cash already received,
+# and it usually settles one of the missing rents, so adding it would count that money twice.
+AT_RISK_TYPES = {"missing_rent", "duplicate_payment", "zombie_expense"}
+UNASSIGNED_TYPES = {"unmatched_payment"}
+
+
 def risk_totals(anomalies):
     """Pure money-at-risk computation for the rentals KPIs. No database.
 
     anomalies: (type, status, amount_impact) tuples
-    Returns money_at_risk (sum of the open anomalies' impact) and open_anomalies (their count).
+    Everything not resolved counts, open or escalated: escalating hands a case to a human,
+    it does not solve it. Returns:
+      money_at_risk:        unpaid rent + duplicates to refund + zombie expenses
+      unassigned_cash:      payments received with no contract, shown apart
+      unresolved_anomalies: how many anomalies are open or escalated
     """
-    open_rows = [(t, s, i) for t, s, i in anomalies if s == "open"]
+    unresolved = [(t, float(i or 0)) for t, s, i in anomalies if s != "resolved"]
     return {
-        "money_at_risk": float(sum(float(i or 0) for _, _, i in open_rows)),
-        "open_anomalies": len(open_rows),
+        "money_at_risk": float(sum(i for t, i in unresolved if t in AT_RISK_TYPES)),
+        "unassigned_cash": float(sum(i for t, i in unresolved if t in UNASSIGNED_TYPES)),
+        "unresolved_anomalies": len(unresolved),
     }
 
 
@@ -40,7 +52,8 @@ def _rentals(cur):
         "total_due": due, "total_collected": collected,
         "collection_rate": round(collected / due * 100, 1) if due else 0,
         "outstanding_ar": round(due - collected, 2),
-        "open_anomalies": risk["open_anomalies"], "money_at_risk": risk["money_at_risk"],
+        "unresolved_anomalies": risk["unresolved_anomalies"],
+        "money_at_risk": risk["money_at_risk"], "unassigned_cash": risk["unassigned_cash"],
     }
     cur.execute("""SELECT type, count(*), COALESCE(SUM(amount_impact),0), MAX(severity)
                    FROM anomalies WHERE source='rentals'

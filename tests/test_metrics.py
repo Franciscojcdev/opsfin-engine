@@ -1,0 +1,52 @@
+"""Money at risk for the rentals dashboard.
+
+Rows have the shape risk_totals() reads from Postgres: (type, status, amount_impact).
+"""
+
+from decimal import Decimal
+
+from dashboard.metrics import risk_totals
+
+
+def row(atype, status, amount):
+    return (atype, status, Decimal(amount))
+
+
+def test_money_at_risk_is_unpaid_rent_plus_duplicates_plus_zombie_expenses():
+    rows = [row("missing_rent", "open", 210000), row("duplicate_payment", "open", 180000),
+            row("zombie_expense", "open", 25000),
+            row("late_rent", "open", 0), row("miscategorization", "open", 0)]
+    r = risk_totals(rows)
+    assert r["money_at_risk"] == 415000.0
+    assert r["unassigned_cash"] == 0.0
+
+
+def test_unmatched_payment_and_the_rent_it_may_settle_are_not_added_twice():
+    # Case #54: the payment with no contract and contract 9's June rent are the same money.
+    rows = [row("unmatched_payment", "open", 180000), row("missing_rent", "open", 180000)]
+    r = risk_totals(rows)
+    assert r["money_at_risk"] == 180000.0       # the rent not yet collected
+    assert r["unassigned_cash"] == 180000.0     # cash received but not assigned, shown apart
+
+
+def test_escalated_anomalies_stay_in_the_totals():
+    # Escalating hands the case to a human; it is not solved, so it must not leave the total.
+    rows = [row("unmatched_payment", "escalated", 250000), row("missing_rent", "escalated", 250000)]
+    r = risk_totals(rows)
+    assert r["money_at_risk"] == 250000.0
+    assert r["unassigned_cash"] == 250000.0
+    assert r["unresolved_anomalies"] == 2
+
+
+def test_resolved_anomalies_leave_the_totals():
+    rows = [row("unmatched_payment", "resolved", 180000), row("missing_rent", "resolved", 180000),
+            row("zombie_expense", "open", 25000)]
+    r = risk_totals(rows)
+    assert r["money_at_risk"] == 25000.0
+    assert r["unassigned_cash"] == 0.0
+    assert r["unresolved_anomalies"] == 1
+
+
+def test_no_anomalies():
+    assert risk_totals([]) == {"money_at_risk": 0.0, "unassigned_cash": 0.0,
+                               "unresolved_anomalies": 0}
