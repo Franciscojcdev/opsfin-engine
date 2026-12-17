@@ -56,7 +56,7 @@ def reconcile_rows(schedule, payments):
       anomalies:       dicts with entity_type, entity_ref, type, severity, amount_impact,
                        explanation, suggested_action, status
       reconciliations: dicts with payment_id, expected_ref, match_status, discrepancy
-      counts:          matched (on time), late, missing, duplicate, unmatched
+      counts:          matched (on time, in full), partial, late, missing, duplicate, unmatched
     """
     anomalies, recs = [], []
 
@@ -78,7 +78,7 @@ def reconcile_rows(schedule, payments):
         else:
             pay_by[(cid, month(paid))].append((pid, paid, amt))
 
-    n_matched = n_late = n_missing = n_dup = 0
+    n_matched = n_partial = n_late = n_missing = n_dup = 0
     for sid, cid, period, due, amount_due in schedule:
         matches = pay_by.get((cid, month(period)), [])
         if not matches:
@@ -87,20 +87,22 @@ def reconcile_rows(schedule, payments):
                     f"Contract {cid}, period {period}: no payment recorded against an expected rent of {amount_due}.",
                     "Follow up on collection and contact the tenant.")
             continue
-        # first match -> reconcile
+        # first match -> reconcile. Paying less than due and paying late are independent:
+        # the amount sets the match status, the date decides the late_rent anomaly.
         pid, paid, amt = matches[0]
-        status = "matched"
+        status = "partial" if amt < amount_due else "matched"
+        if status == "partial":
+            n_partial += 1
         if paid > due:
-            status = "partial" if amt < amount_due else "matched"
             days = (paid - due).days
             n_late += 1
             anomaly("payment", pid, "late_rent", "medium", 0,
                     f"Payment for contract {cid} period {period} received {days} days after the due date ({due}).",
                     "Record the late payment; consider a late fee.")
-        else:
+        elif status == "matched":
             n_matched += 1
         disc = float(amount_due) - float(amt)
-        rec(pid, f"rent_schedule:{sid}", "matched" if paid <= due else "matched", disc)
+        rec(pid, f"rent_schedule:{sid}", status, disc)
         # extra matches -> duplicates
         for pid2, paid2, amt2 in matches[1:]:
             n_dup += 1
@@ -116,7 +118,7 @@ def reconcile_rows(schedule, payments):
                 "Route to the agent to attempt a match or escalate to a human.", status="open")
         rec(pid, None, "unmatched", None)
 
-    counts = {"matched": n_matched, "late": n_late, "missing": n_missing,
+    counts = {"matched": n_matched, "partial": n_partial, "late": n_late, "missing": n_missing,
               "duplicate": n_dup, "unmatched": len(unmatched)}
     return {"anomalies": anomalies, "reconciliations": recs, "counts": counts}
 
@@ -178,6 +180,7 @@ def reconcile(conn):
     conn.commit()
     print(f"Reconciliation done.")
     print(f"  matched (on time): {c['matched']}")
+    print(f"  partial:           {c['partial']}")
     print(f"  late_rent:         {c['late']}")
     print(f"  missing_rent:      {c['missing']}")
     print(f"  duplicate_payment: {c['duplicate']}")
