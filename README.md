@@ -25,6 +25,8 @@ The same core runs across two different domains, rentals and e-commerce, with on
 
 ## Screenshots
 
+These screenshots predate four changes: money at risk no longer counts the same money twice and keeps escalated cases, unassigned cash is shown apart, the agent's recommendation is checked against the matching schedules, and a payment cannot be approved twice. They will be retaken in step (e), the README rewrite.
+
 ### Operations dashboard
 
 Collection rate, outstanding receivables, money at risk and open anomalies, with the largest exposures broken down by anomaly type.
@@ -59,7 +61,7 @@ The decision that shapes the whole system is which part of the work the model is
 
 **The agent owns the judgement.** When a payment matches no schedule, deciding whether it belongs to a contract requires weighing amount, date, tenant and history. That is genuinely ambiguous, and it is where a model with tools earns its cost.
 
-**A human owns the decision.** The agent proposes and never posts. Proposals above a confidence threshold with a single unambiguous candidate are offered for one-click approval; everything else waits for explicit sign-off. Both paths write to the audit log.
+**A human owns the decision.** The agent proposes and never posts. Proposals above a confidence threshold with a single unambiguous candidate are offered for one-click approval; everything else waits for explicit sign-off. That rule is checked in code, not left to the model: a proposal is compared with the unpaid schedules that match the payment by amount and month, and anything that is not the single candidate goes to human review. Approving is idempotent: a payment that already has a contract is never posted again. Both paths write to the audit log.
 
 This is what makes the output usable in a finance context. The model adds speed and explanation, not authority.
 
@@ -131,6 +133,7 @@ pipeline/    extract, categorize, reconcile, agent, evals, notify
 rag/         rule definitions and the vector store client
 dashboard/   metrics, FastAPI app, and the React frontend in web/
 data/        gold labels and ground truth for the evals
+tests/       pytest suite: unit tests and Postgres integration tests
 ```
 
 ---
@@ -205,6 +208,17 @@ python -m pipeline.agent --apply            # posts high-confidence, single-cand
 python -m pipeline.agent --approve 54       # explicit sign-off on one case
 ```
 
+### 6. Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -m "not integration"            # unit tests: no database, no network, no API keys
+docker exec opsfin-pg createdb -U opsfin opsfin_test   # once, for the integration tests
+pytest                                 # all tests, integration ones on opsfin_test
+```
+
+The Anthropic and Pinecone clients are fakes, and any connection to a non-local host fails the test. Integration tests are marked `integration` and use `TEST_DATABASE_URL` (default `postgresql://opsfin:opsfin@localhost:5432/opsfin_test`). They drop and recreate every table, so they refuse to run unless the host is local and the database name ends in `_test`, and they are skipped when that database is not reachable.
+
 ---
 
 ## A note on the data
@@ -225,12 +239,12 @@ This is a portfolio project on a small synthetic dataset. What the current numbe
 - **Retrieval did not help on this data, and the test could not have shown it.** In the ablation (`results/ablation/REPORT.md`), RAG and all six rules in the prompt both got every case right in all 3 runs: 88/88 on dev and 50/50 on the holdout, with no case where they disagreed. With 50 cases the 95% interval still goes down to 92.9%, and down to 72% within a single class of 10. Three caveats limit what this says. There is a ceiling effect: both variants scored 100%, so the holdout was too easy to separate them. The holdout was written by an LLM from the same rules (see above). And with five of six rules retrieved, the correct rule was among them in all 414 RAG calls, so retrieval had almost no room to fail. Per the decision written before the run, putting all the rules in the prompt is preferred for this rule set: it was no worse, about 0.3 s faster per record (no Pinecone query) and about 3% more expensive. Retrieval is worth testing again when the rule set no longer fits comfortably in one prompt.
 - **The extractor misreads commission income.** On all 10 commission cases (`INC-COMM`) of the holdout the extractor returned intent `expense`: it reads "comisión por administración" from the owner's side, and its schema has no option for income other than rent. The categorizer still chose `INC-COMM` every time, but it received a contradicting hint. It was not changed: it was seen on the holdout, which is not used for tuning, and the dev set has no commission cases to tune on.
 - **Mock mode is not a quality measure.** The mock extractor labels every payment as rent, so the mock run scores 100% on categorization by construction.
-- **Money at risk double counts.** An unmatched payment and the missing rent it probably settles are both added to the total.
-- **The agent is not deterministic.** In the run shown in the screenshots it labelled the ambiguous 250,000 payment (#71) as `no_match`, where the ground truth expects `needs_review`. Those screenshots also include a payment entered by hand through the form (#74) and repeated agent runs, so they are not exactly reproducible from the generator.
+- **The agent is not deterministic.** In the run shown in the screenshots it labelled the ambiguous 250,000 payment (#71) as `no_match`, where the ground truth expects `needs_review`. The triage check added since then sends that answer to `needs_review`, because two unpaid schedules match the payment, but the agent's own label can still vary between runs. Those screenshots also include a payment entered by hand through the form (#74) and repeated agent runs, so they are not exactly reproducible from the generator.
+- **An underpaid rent's shortfall is not in money at risk.** A payment below the amount due is reconciled as `partial`, with the shortfall as the discrepancy, but no anomaly carries that shortfall, so the money at risk figure leaves it out. The generated data has no underpaid rent; only the tests cover this case.
 - **Mixed languages in the output.** Some agent tags and categorization rationales are in Spanish.
 - **Demo-grade API.** `POST /api/payments` has no authentication and CORS allows any origin.
 - **n8n only lands the payment.** The workflow inserts into `payments`; the pipeline steps are run by hand.
-- **No automated tests or CI yet.**
+- **No CI yet.** The tests run by hand with `pytest`.
 
 ---
 
