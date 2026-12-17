@@ -44,6 +44,9 @@ TOOL = {
     },
 }
 
+# Language: this prompt and the tool schema are the ones measured in the ablation
+# (results/ablation), and the schema asks for the rationale in Spanish. They were not changed:
+# any wording change has to be measured again with pipeline/ablation.py on real API calls.
 PROMPT = """Sos un asistente de categorizacion contable para una inmobiliaria.
 Categoriza el siguiente registro en UNA sola categoria, usando estas reglas del cliente
 que fueron recuperadas como las mas relevantes:
@@ -118,7 +121,7 @@ def categorize_mock(fields, hits):
     exp_hits = [c for c, _, _ in hits if c.startswith("EXP-")]
     top_code = exp_hits[0] if (intent == "expense" and exp_hits) else (hits[0][0] if hits else "EXP-SERV")
     return {"category_code": top_code, "confidence": 0.7,
-            "rationale": f"mock: regla mas cercana {top_code}"}
+            "rationale": f"mock: closest rule {top_code}"}
 
 
 def categorize_claude(client, fields, hits):

@@ -33,6 +33,10 @@ from pipeline.db import get_conn
 MODEL = "claude-sonnet-5"
 AUTO_APPROVE_MIN = 0.95
 
+# Language: the prompt and tool descriptions are in Spanish, like the payment records, and ask
+# for an English rationale. Everything this module writes on its own (tags, suggested actions,
+# the mock's rationale) is in English. The prompt was left as it is on purpose: rewriting it
+# changes what the model sees, and that needs a real agent run to check, not a mock one.
 SYSTEM = """Sos un agente de reconciliacion para una inmobiliaria. Recibis un pago que las reglas
 no pudieron asignar a ningun contrato porque su descripcion es ambigua. Tu trabajo es investigar
 con las herramientas disponibles y proponer si ese pago corresponde a alguna cuota de alquiler
@@ -167,16 +171,17 @@ def record_proposal(conn, payment_id, res):
     sched = res.get("matched_schedule_id")
     contract = res.get("matched_contract_id")
     status = "escalated"  # a human still has to confirm; nothing hits the books here
-    tag = {"auto_approve": "APROBACION EN 1 CLIC", "needs_review": "REVISION HUMANA",
-           "no_match": "SIN MATCH - ESCALAR"}.get(rec, rec)
-    explanation = (f"[{tag}] confianza {conf}. {res.get('rationale')}"
-                   + (f" Propuesta: asignar al contrato {contract}, cuota {sched}." if sched else "")
+    tag = {"auto_approve": "ONE-CLICK APPROVAL", "needs_review": "HUMAN REVIEW",
+           "no_match": "NO MATCH - ESCALATED"}.get(rec, rec)
+    explanation = (f"[{tag}] confidence {conf}. {res.get('rationale')}"
+                   + (f" Proposal: assign to contract {contract}, schedule {sched}." if sched else "")
                    + (f" Triage: {res['triage_note']}" if res.get("triage_note") else ""))
     cur.execute("""UPDATE anomalies SET status=%s, explanation=%s,
                    suggested_action=%s
                    WHERE source='rentals' AND type='unmatched_payment' AND entity_ref=%s""",
                 (status, explanation,
-                 "Aprobar la propuesta del agente." if rec == "auto_approve" else "Revisar y decidir manualmente.",
+                 (f"Approve the agent's proposal: python -m pipeline.agent --approve {payment_id}"
+                  if rec == "auto_approve" else "Review and decide manually."),
                  str(payment_id)))
     cur.execute("INSERT INTO audit_log (actor, action, entity_type, entity_ref, detail) VALUES (%s,%s,%s,%s,%s)",
                 ("agent", "propose_resolution", "payment", str(payment_id), json.dumps(res)))
@@ -262,7 +267,9 @@ def run_real(conn, payment_id):
 
 
 def run_mock(conn, payment_id):
-    """Deterministic investigator: same steps, no LLM, to validate the loop and DB writes."""
+    """Deterministic investigator: same steps, no LLM, to validate the loop and DB writes.
+    Its confidence values are fixed (0.96, 0.5, 0.2) and it does not read the description, so
+    they say nothing about how sure a model would be."""
     cur = conn.cursor()
     pay, cands = candidates_for(cur, payment_id)
     month = pay["paid_date"][:7]
@@ -271,14 +278,14 @@ def run_mock(conn, payment_id):
         c = cands[0]
         return {"matched_schedule_id": c["schedule_id"], "matched_contract_id": c["contract_id"],
                 "confidence": 0.96, "recommendation": "auto_approve",
-                "rationale": f"Unica cuota impaga que coincide por monto ({pay['amount']}) y mes ({month}): "
-                             f"contrato {c['contract_id']}, cuota {c['schedule_id']}."}
+                "rationale": f"Only unpaid schedule matching by amount ({pay['amount']}) and month "
+                             f"({month}): contract {c['contract_id']}, schedule {c['schedule_id']}."}
     if len(cands) > 1:
         return {"matched_schedule_id": None, "matched_contract_id": None, "confidence": 0.5,
                 "recommendation": "needs_review",
-                "rationale": f"{len(cands)} cuotas impagas coinciden por monto; no se puede desambiguar solo."}
+                "rationale": f"{len(cands)} unpaid schedules match by amount; cannot pick one alone."}
     return {"matched_schedule_id": None, "matched_contract_id": None, "confidence": 0.2,
-            "recommendation": "no_match", "rationale": "No hay cuota impaga que coincida."}
+            "recommendation": "no_match", "rationale": "No unpaid schedule matches."}
 
 
 def approve_one(conn, payment_id):
