@@ -186,8 +186,23 @@ def record_proposal(conn, payment_id, res):
 
 def apply_proposal(conn, payment_id, sched, contract):
     """Simulates a human approving an auto_approve proposal: posts the match and clears the
-    false missing. In production this runs only after a real human clicks approve."""
+    false missing. In production this runs only after a real human clicks approve.
+
+    Idempotent: a payment that already has a contract is not posted again and nothing is
+    written. Returns True if it posted, False if not. The payment row is locked (FOR UPDATE)
+    so two approvals arriving at the same time cannot both see it unassigned."""
     cur = conn.cursor()
+    cur.execute("SELECT contract_id FROM payments WHERE id=%s FOR UPDATE", (payment_id,))
+    row = cur.fetchone()
+    if row is None or row[0] is not None:
+        conn.rollback()  # writes nothing and releases the lock
+        cur.close()
+        if row is None:
+            print(f"  payment #{payment_id} not found; nothing posted.")
+        else:
+            print(f"  payment #{payment_id} is already assigned to contract {row[0]}; "
+                  f"not posted again.")
+        return False
     cur.execute("UPDATE payments SET contract_id=%s, rent_schedule_id=%s WHERE id=%s",
                 (contract, sched, payment_id))
     cur.execute("""UPDATE reconciliations SET match_status='matched', expected_ref=%s
@@ -206,6 +221,7 @@ def apply_proposal(conn, payment_id, sched, contract):
                  json.dumps({"matched_schedule": sched, "contract": contract})))
     conn.commit()
     cur.close()
+    return True
 
 
 # ------------------------------------------------------------------ the agent loop
@@ -266,7 +282,7 @@ def run_mock(conn, payment_id):
 
 def approve_one(conn, payment_id):
     """Explicit human approval of a single proposed match, regardless of the auto threshold.
-    Reads the agent's last proposal from audit_log and posts it."""
+    Reads the agent's last proposal from audit_log and posts it. Returns True if it posted."""
     cur = conn.cursor()
     cur.execute("""SELECT detail FROM audit_log
                    WHERE actor='agent' AND action='propose_resolution' AND entity_ref=%s
@@ -275,16 +291,18 @@ def approve_one(conn, payment_id):
     cur.close()
     if not row:
         print(f"  no agent proposal on record for payment #{payment_id}. Run the agent first.")
-        return
+        return False
     res = row[0] if isinstance(row[0], dict) else json.loads(row[0])
     sched = res.get("matched_schedule_id")
     contract = res.get("matched_contract_id")
     if not sched:
         print(f"  the proposal for #{payment_id} has no match to approve (recommendation was "
               f"'{res.get('recommendation')}').")
-        return
-    apply_proposal(conn, payment_id, sched, contract)
+        return False
+    if not apply_proposal(conn, payment_id, sched, contract):
+        return False
     print(f"  human-approved: payment #{payment_id} -> schedule {sched} (contract {contract}). Posted.")
+    return True
 
 
 def main():
@@ -341,8 +359,8 @@ def main():
                                     f"python -m pipeline.agent --approve {pid}",
             })
         if apply and rec == "auto_approve" and (conf or 0) >= AUTO_APPROVE_MIN and sched:
-            apply_proposal(conn, pid, sched, contract)
-            print(f"  -> approved & posted: payment #{pid} -> schedule {sched} (human sign-off simulated).")
+            if apply_proposal(conn, pid, sched, contract):
+                print(f"  -> approved & posted: payment #{pid} -> schedule {sched} (human sign-off simulated).")
     conn.close()
 
 

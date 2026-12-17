@@ -4,11 +4,40 @@ Every test runs with no API keys and no outbound network, so a test that acciden
 Anthropic, Pinecone or Slack fails loudly instead of spending money or posting a message.
 """
 
+import os
 import socket
+from pathlib import Path
 
 import pytest
 
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+from pg import DEFAULT_TEST_DB_URL, LOCAL_HOSTS, unsafe_reason
+
+SCHEMA = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
+
+
+@pytest.fixture
+def pg_conn():
+    """A connection to an empty local test database with the project schema.
+
+    Refuses (the test errors) if TEST_DATABASE_URL points anywhere but a local *_test
+    database, and skips if no such database is reachable.
+    """
+    url = os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DB_URL)
+    reason = unsafe_reason(url)
+    if reason:
+        pytest.fail(f"refusing to run integration tests: {reason}")
+    psycopg2 = pytest.importorskip("psycopg2")
+    try:
+        conn = psycopg2.connect(url, connect_timeout=3)
+    except psycopg2.OperationalError as e:
+        pytest.skip(f"no local test database ({str(e).strip().splitlines()[0]})")
+    cur = conn.cursor()
+    cur.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+    cur.execute(SCHEMA.read_text(encoding="utf-8"))
+    conn.commit()
+    cur.close()
+    yield conn
+    conn.close()
 
 
 @pytest.fixture(autouse=True)
