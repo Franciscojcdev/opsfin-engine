@@ -1,5 +1,7 @@
 # OpsFin
 
+[![CI](https://github.com/Franciscojcdev/opsfin-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Franciscojcdev/opsfin-engine/actions/workflows/ci.yml)
+
 **An AI engine that finds the money nobody is checking for.**
 
 Most finance tooling assumes the numbers arriving in it are already correct. Ledgers record, dashboards report, and both take the underlying data on faith. OpsFin sits one layer earlier: it reads messy operational data, detects the leaks and the anomalies, works out which ones are worth someone's attention, and routes them to a human who decides.
@@ -134,6 +136,8 @@ rag/         rule definitions and the vector store client
 dashboard/   metrics, FastAPI app, and the React frontend in web/
 data/        gold labels and ground truth for the evals
 tests/       pytest suite: unit tests and Postgres integration tests
+Dockerfile   image for the API only (the frontend is not included)
+.github/     CI workflow: ruff, pytest with a Postgres service, docker build
 ```
 
 ---
@@ -215,9 +219,20 @@ pip install -r requirements-dev.txt
 pytest -m "not integration"            # unit tests: no database, no network, no API keys
 docker exec opsfin-pg createdb -U opsfin opsfin_test   # once, for the integration tests
 pytest                                 # all tests, integration ones on opsfin_test
+ruff check .                           # lint, same version and settings as CI
 ```
 
-The Anthropic and Pinecone clients are fakes, and any connection to a non-local host fails the test. Integration tests are marked `integration` and use `TEST_DATABASE_URL` (default `postgresql://opsfin:opsfin@localhost:5432/opsfin_test`). They drop and recreate every table, so they refuse to run unless the host is local and the database name ends in `_test`, and they are skipped when that database is not reachable.
+The Anthropic and Pinecone clients are fakes, and any connection to a non-local host fails the test. Integration tests are marked `integration` and use `TEST_DATABASE_URL` (default `postgresql://opsfin:opsfin@localhost:5432/opsfin_test`). They drop and recreate every table, so they refuse to run unless the host is local and the database name ends in `_test`, and they are skipped when that database is not reachable. CI runs them against a Postgres service container and fails, instead of skipping, if that database is missing.
+
+### 7. API in Docker
+
+```bash
+docker build -t opsfin-api .
+docker run -p 8000:8000 -e DATABASE_PUBLIC_URL=postgresql://opsfin:opsfin@host.docker.internal:5432/opsfin opsfin-api
+curl http://localhost:8000/health
+```
+
+The image holds only the API code and runs as a non-root user. `.dockerignore` is an allow-list, so `.env`, `.git`, `results/` and the generated data never enter the image; configuration is passed as environment variables. `host.docker.internal` reaches the local database from the container on Docker Desktop.
 
 ---
 
@@ -244,7 +259,6 @@ This is a portfolio project on a small synthetic dataset. What the current numbe
 - **Mixed languages in the output.** Some agent tags and categorization rationales are in Spanish.
 - **Demo-grade API.** `POST /api/payments` has no authentication and CORS allows any origin.
 - **n8n only lands the payment.** The workflow inserts into `payments`; the pipeline steps are run by hand.
-- **No CI yet.** The tests run by hand with `pytest`.
 
 ---
 
