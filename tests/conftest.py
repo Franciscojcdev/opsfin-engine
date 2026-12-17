@@ -19,7 +19,7 @@ def pg_conn():
     """A connection to an empty local test database with the project schema.
 
     Refuses (the test errors) if TEST_DATABASE_URL points anywhere but a local *_test
-    database, and skips if no such database is reachable.
+    database, and skips if no such database is reachable (fails instead with REQUIRE_TEST_DB=1).
     """
     url = os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DB_URL)
     reason = unsafe_reason(url)
@@ -29,7 +29,12 @@ def pg_conn():
     try:
         conn = psycopg2.connect(url, connect_timeout=3)
     except psycopg2.OperationalError as e:
-        pytest.skip(f"no local test database ({str(e).strip().splitlines()[0]})")
+        msg = f"no local test database ({str(e).strip().splitlines()[0]})"
+        # CI sets REQUIRE_TEST_DB=1: there a missing database is an error, so integration
+        # tests cannot be skipped silently while the run still shows green.
+        if os.environ.get("REQUIRE_TEST_DB") == "1":
+            pytest.fail(msg)
+        pytest.skip(msg)
     cur = conn.cursor()
     cur.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
     cur.execute(SCHEMA.read_text(encoding="utf-8"))
