@@ -2,6 +2,7 @@
 low-confidence signal on vague descriptions."""
 
 from fakes import FakeAnthropic
+
 from pipeline import extract
 
 PAYLOAD = {"amount": 180000.0, "currency": "ARS", "paid_date": "2026-02-06",

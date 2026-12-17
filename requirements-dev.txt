@@ -1,4 +1,5 @@
-# Development dependencies: everything in requirements.txt plus the test runner.
-# Kept apart so the API install (and later the Docker image) does not carry pytest.
+# Development dependencies: everything in requirements.txt plus the test runner and linter.
+# Kept apart so the API install (and later the Docker image) does not carry pytest or ruff.
 -r requirements.txt
 pytest==9.2.0
+ruff==0.17.7

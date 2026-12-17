@@ -9,7 +9,6 @@ import socket
 from pathlib import Path
 
 import pytest
-
 from pg import DEFAULT_TEST_DB_URL, LOCAL_HOSTS, unsafe_reason
 
 SCHEMA = Path(__file__).resolve().parent.parent / "db" / "schema.sql"

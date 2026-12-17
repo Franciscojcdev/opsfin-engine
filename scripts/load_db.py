@@ -18,10 +18,10 @@ The connection string is read from the environment, never hard-coded. Do not pas
 chat or commit it.
 """
 
-import os
-import sys
 import csv
 import json
+import os
+import sys
 from pathlib import Path
 
 try:
@@ -214,7 +214,7 @@ def main():
         print(f"Committed. {ingested} ecommerce rows queued in ingest_events.")
         counts(cur)
         print("\nDone. Block 1 loaded.")
-    except Exception as e:
+    except Exception:
         conn.rollback()
         raise
     finally:

@@ -8,19 +8,18 @@ and a comprobante (receipt) is issued. n8n remains the automated ingestion path 
 Run:  uvicorn dashboard.api:app --reload --port 8000
 """
 
-import os
 import json
+import os
 from datetime import date
-from typing import Optional
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from dashboard.metrics import compute
-from pipeline.db import get_conn
 from pipeline import enqueue as enq
 from pipeline import extract as ex
+from pipeline.db import get_conn
 
 app = FastAPI(title="OpsFin Metrics API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -39,8 +38,8 @@ def metrics():
 class NewPayment(BaseModel):
     paid_date: str
     amount: float
-    method: Optional[str] = "transfer"
-    reference: Optional[str] = None
+    method: str | None = "transfer"
+    reference: str | None = None
     raw_description: str
 
 
@@ -78,7 +77,7 @@ def ingest_payment(p: NewPayment):
             import anthropic
             fields = ex.call_claude(anthropic.Anthropic(), payload)
             model = ex.MODEL
-        except Exception:
+        except Exception:  # noqa: BLE001 - any API failure falls back to the heuristic below
             fields = None
     if fields is None:
         fields = ex.heuristic(payload)

@@ -14,10 +14,11 @@ Run:
   python -m pipeline.reconcile --check    # also compare against data/ground_truth_anomalies.csv
 """
 
-import sys
 import csv
+import sys
 from collections import defaultdict
 from pathlib import Path
+
 from pipeline.db import get_conn
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -182,7 +183,7 @@ def reconcile(conn):
                     f"Recategorize from {stored_code} to {rag_code}.")
 
     conn.commit()
-    print(f"Reconciliation done.")
+    print("Reconciliation done.")
     print(f"  matched (on time): {c['matched']}")
     print(f"  partial:           {c['partial']}")
     print(f"  late_rent:         {c['late']}")

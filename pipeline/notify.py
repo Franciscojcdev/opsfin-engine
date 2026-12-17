@@ -8,8 +8,8 @@ network or account.
 
 """
 
-import os
 import json
+import os
 import urllib.request
 
 
@@ -52,7 +52,7 @@ def send(anomaly):
         urllib.request.urlopen(req, timeout=10)
         print("  Slack: escalation sent to the channel.")
         return "sent"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - a Slack failure must never stop the pipeline
         print(f"  Slack send failed ({e}); message that would have been sent:\n{text}")
         return "error"
 

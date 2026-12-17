@@ -11,13 +11,15 @@ Then the categorizer queries it.
 """
 
 import os
-import sys
 import re
+import sys
+
 from rag.rules import RULES
 
 try:
-    from dotenv import load_dotenv
     from pathlib import Path
+
+    from dotenv import load_dotenv
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 except ImportError:
     pass

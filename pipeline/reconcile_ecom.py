@@ -15,6 +15,7 @@ Run:  python -m pipeline.reconcile_ecom
 """
 
 import json
+
 from pipeline.db import get_conn
 from pipeline.reconcile import add_anomaly
 

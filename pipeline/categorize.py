@@ -19,13 +19,14 @@ Run:
   python -m pipeline.categorize               # real, all pending
 """
 
+import json
 import os
 import sys
-import json
+
 from pipeline.db import get_conn
 from pipeline.enqueue import enqueue_expenses
-from rag.rules import RULES, VALID_CODES
 from rag import store
+from rag.rules import VALID_CODES
 
 MODEL = "claude-haiku-4-5-20251001"
 

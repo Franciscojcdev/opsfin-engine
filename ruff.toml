@@ -1,0 +1,3 @@
+# Ruff settings for the lint step, locally and in CI.
+# The project targets Python 3.12 (see README); some rules depend on the target version.
+target-version = "py312"

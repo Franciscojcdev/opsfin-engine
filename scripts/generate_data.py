@@ -17,7 +17,6 @@ Deterministic (fixed seed) so the demo is reproducible.
 """
 
 import csv
-import json
 import random
 from datetime import date, timedelta
 from pathlib import Path
@@ -138,7 +137,7 @@ for c in contracts:
         if c["id"] == 9 and m.month == 6:
             paid = (m + timedelta(days=7)).isoformat()
             add_payment(None, None, paid, rent, "transfer", "TRF 00219 varios conceptos ver detalle")
-            truth.append({"type": "hard_match", "entity": f"payment (contract 9 June)",
+            truth.append({"type": "hard_match", "entity": "payment (contract 9 June)",
                           "detail": "ambiguous description, requires agent to match/escalate",
                           "amount_impact": rent})
             continue
@@ -204,11 +203,9 @@ truth.append({"type": "miscategorization", "entity": f"expense:{mc}",
 
 # ---------------------------------------------------------------- ecommerce (synthetic, USD)
 shopify, stripe, amazon, appfees = [], [], [], []
-oid = 0
 payout_orders = {}  # stripe payout batch -> list of order amounts
-for d in range(1, 61):
-    oid += 1
-    day = date(2026, 5, 1) + timedelta(days=d // 3)
+for oid in range(1, 61):
+    day = date(2026, 5, 1) + timedelta(days=oid // 3)
     gross = round(random.uniform(40, 220), 2)
     refunded = 0.0
     # PLANTED: a refund spike cluster mid-month (margin leak)

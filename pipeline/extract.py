@@ -20,10 +20,11 @@ Run:
   python -m pipeline.extract                  # real, all pending
 """
 
+import json
 import os
 import re
 import sys
-import json
+
 from pipeline.db import get_conn
 
 MODEL = "claude-haiku-4-5-20251001"   # swap/pin as needed

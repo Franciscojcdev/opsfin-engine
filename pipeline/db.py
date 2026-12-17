@@ -7,8 +7,9 @@ import os
 
 # Load .env if python-dotenv is installed and a .env file is present. Safe no-op otherwise.
 try:
-    from dotenv import load_dotenv
     from pathlib import Path
+
+    from dotenv import load_dotenv
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 except ImportError:
     pass

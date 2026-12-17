@@ -1,6 +1,7 @@
 """Retrieval: the hits Pinecone returns are turned into (code, text, score) tuples."""
 
 from fakes import FakePineconeIndex
+
 from rag import store
 
 

@@ -6,6 +6,7 @@ same engine. The API serves this; the React dashboard shows it as two tabs.
 """
 
 import json
+
 from pipeline.db import get_conn
 
 FEE_RATE = 0.029

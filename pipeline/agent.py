@@ -22,12 +22,13 @@ Run:
   python -m pipeline.agent --approve 54    # explicit human approval of one case, regardless of threshold
 """
 
+import json
 import os
 import sys
-import json
 from collections import defaultdict
-from pipeline.db import get_conn
+
 from pipeline import notify
+from pipeline.db import get_conn
 
 MODEL = "claude-sonnet-5"
 AUTO_APPROVE_MIN = 0.95
@@ -358,7 +359,7 @@ def main():
                 "suggested_action": f"Review the agent's proposed match and approve with: "
                                     f"python -m pipeline.agent --approve {pid}",
             })
-        if apply and rec == "auto_approve" and (conf or 0) >= AUTO_APPROVE_MIN and sched:
+        if apply and rec == "auto_approve" and (conf or 0) >= AUTO_APPROVE_MIN and sched:  # noqa: SIM102
             if apply_proposal(conn, pid, sched, contract):
                 print(f"  -> approved & posted: payment #{pid} -> schedule {sched} (human sign-off simulated).")
     conn.close()

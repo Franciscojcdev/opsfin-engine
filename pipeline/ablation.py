@@ -35,14 +35,13 @@ import csv
 import hashlib
 import json
 import math
-import os
 import platform
 import random
 import subprocess
 import sys
 import time
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pipeline import categorize as cat
@@ -258,7 +257,7 @@ def run_one(variant, fields, rc):
     try:
         out = cat.categorize_claude(rc, fields, hits)
         return out.get("category_code"), out.get("confidence"), [h[0] for h in hits], t_ret, rc.last
-    except Exception as e:  # recorded, counted as a miss, reported
+    except Exception as e:  # noqa: BLE001 - any failure is recorded, counted as a miss, reported
         return f"ERROR:{type(e).__name__}", None, [h[0] for h in hits], t_ret, None
 
 
@@ -364,7 +363,7 @@ def main():
         "git_commit": git["commit"], "git_tree_clean": git["tree_clean"],
         "git_uncommitted": git["uncommitted"], "command": " ".join(["python -m pipeline.ablation", *sys.argv[1:]]),
         "variants": variants, "sets": sets, "pre_fix": args.pre_fix,
-        "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "date_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "model_requested": cat.MODEL, "extract_model_requested": ex.MODEL,
         "models_returned": sorted({r["model"] for r in rows if r["model"]}),
         "anthropic_sdk": anthropic.__version__, "pinecone_sdk": pinecone.__version__,
@@ -399,7 +398,7 @@ def report_only(cases, out_dir, git):
     results = summarize(cases, rows, frozen, md["sets"], md["variants"])
     if "A" in md["variants"] and "B" in md["variants"]:
         results["paired_a_vs_b"] = {s: mcnemar(cases, rows, s) for s in md["sets"]}
-    md["report_regenerated"] = {"date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    md["report_regenerated"] = {"date_utc": datetime.now(UTC).isoformat(timespec="seconds"),
                                 "git_commit": git["commit"], "git_tree_clean": git["tree_clean"],
                                 "git_uncommitted": git["uncommitted"]}
     results["metadata"] = md
@@ -435,7 +434,7 @@ def summarize(cases, rows, frozen, sets, variants):
             ids = [c["case_id"] for c in set_cases if c["case_id"] in maj]
             cm = metrics([gold_of[i] for i in ids], [maj[i] for i in ids], labels)
             n_ok = sum(gold_of[i] == maj[i] for i in ids)
-            for lab, d in cm["per_class"].items():
+            for d in cm["per_class"].values():
                 tp = round(d["recall"] * d["support"])
                 d["recall_wilson95"] = wilson(tp, d["support"])
             out["sets"][s][v] = {
@@ -483,7 +482,7 @@ def hypotheses_block():
         return ["_No pre-registration file found._", ""]
     text = HYPOTHESES.read_text(encoding="utf-8")
     commit = subprocess.run(["git", "log", "-1", "--format=%h %cI", "--", str(HYPOTHESES)], cwd=ROOT,
-                            capture_output=True, text=True).stdout.strip() or "not committed"
+                            capture_output=True, text=True, check=False).stdout.strip() or "not committed"
     sha = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
     body = [ln.replace("# ", "### ", 1) if ln.startswith("# ") else ln for ln in text.splitlines()]
     return [f"## Pre-registration (last changed in commit {commit}, sha256 {sha})", ""] + body + [""]
@@ -499,15 +498,15 @@ def run_notes_block():
 def write_report(res, out_dir):
     md = res["metadata"]
     L = ["# Categorization ablation: RAG vs all rules in the prompt", "",
-         f"Command: `{md['command']}`. Commit `{md['git_commit'][:7]}`, tree "
-         f"{'clean' if md['git_tree_clean'] else 'NOT clean (see results.json)'}."
-         + (f" Report rebuilt from predictions.csv at commit `{md['report_regenerated']['git_commit'][:7]}`, no new API calls."
-            if md.get("report_regenerated") else "")
-         + (" **Payments categorized without raw_description (pre-fix simulation).**" if md["pre_fix"] else ""), "",
-         f"Model `{md['model_requested']}` (returned: {', '.join(md['models_returned'])}), "
-         f"anthropic SDK {md['anthropic_sdk']}, pinecone SDK {md['pinecone_sdk']}, Python {md['python']}, "
-         f"temperature {md['temperature']}, seed {md['seed']}, {md['runs']} runs, k={md['k']}, "
-         f"embedding `{md['embedding_model']}`, run on {md['date_utc']}.", "",
+         (f"Command: `{md['command']}`. Commit `{md['git_commit'][:7]}`, tree "
+          f"{'clean' if md['git_tree_clean'] else 'NOT clean (see results.json)'}."
+          + (f" Report rebuilt from predictions.csv at commit `{md['report_regenerated']['git_commit'][:7]}`, no new API calls."
+             if md.get("report_regenerated") else "")
+          + (" **Payments categorized without raw_description (pre-fix simulation).**" if md["pre_fix"] else "")), "",
+         (f"Model `{md['model_requested']}` (returned: {', '.join(md['models_returned'])}), "
+          f"anthropic SDK {md['anthropic_sdk']}, pinecone SDK {md['pinecone_sdk']}, Python {md['python']}, "
+          f"temperature {md['temperature']}, seed {md['seed']}, {md['runs']} runs, k={md['k']}, "
+          f"embedding `{md['embedding_model']}`, run on {md['date_utc']}."), "",
          "## Cases per class", "",
          "Small classes: on a class with n cases, one error moves its recall by 1/n.", "",
          "## How to read the intervals", "",
