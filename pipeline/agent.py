@@ -8,6 +8,9 @@ own: in an accounting context a human holds the commit. Triage by confidence:
     (a human approves in one click; with --apply that approval is simulated and the match posts)
   - otherwise                                              -> "needs_review" (full human review)
   - no plausible candidate                                 -> "no_match" (escalate)
+The model's label is not trusted alone: triage() checks it against the unpaid schedules that
+match by amount and month, so no_match with a candidate, or auto_approve that is not the single
+candidate, is sent to needs_review.
 
 Model: Sonnet, because this is the reasoning step. Extraction and categorization used Haiku.
 The heavy model is spent only where judgment is needed.
@@ -114,13 +117,45 @@ def dispatch(cur, name, args):
 
 
 # ------------------------------------------------------------------ triage
-def triage(proposal):
+def triage(proposal, candidates):
     """Pure routing of an agent proposal. No database, no model.
 
-    Returns the proposal that gets recorded, with its final recommendation
-    (auto_approve, needs_review or no_match). Today the agent's own recommendation is kept.
+    candidates: the unpaid schedules that match the payment by amount and month
+    (unpaid_schedules). The model reasons, but these two rules are checked in code:
+      - if at least one candidate exists, the result is never no_match: a human looks.
+      - auto_approve stands only with exactly one candidate, the one the agent proposed,
+        and confidence >= AUTO_APPROVE_MIN. Otherwise it drops to needs_review.
+    A rule never promotes: needs_review never becomes auto_approve.
+
+    Returns a copy of the proposal with the final recommendation. When a rule overrides the
+    agent, agent_recommendation keeps what the agent said and triage_note says why.
     """
-    return dict(proposal)
+    out = dict(proposal)
+    rec = proposal.get("recommendation")
+    n = len(candidates)
+    note = None
+    if rec == "no_match" and n >= 1:
+        note = f"{n} unpaid schedule(s) match this payment by amount and month; a human must decide."
+    elif rec == "auto_approve":
+        proposed = proposal.get("matched_schedule_id")
+        if n != 1:
+            note = f"auto-approve needs exactly one matching unpaid schedule; found {n}."
+        elif candidates[0]["schedule_id"] != proposed:
+            note = (f"the only matching unpaid schedule is {candidates[0]['schedule_id']}, "
+                    f"not the proposed {proposed}.")
+        elif (proposal.get("confidence") or 0) < AUTO_APPROVE_MIN:
+            note = f"confidence below {AUTO_APPROVE_MIN} for auto-approve."
+    if note:
+        out["agent_recommendation"] = rec
+        out["recommendation"] = "needs_review"
+        out["triage_note"] = note
+    return out
+
+
+def candidates_for(cur, payment_id):
+    """The payment and the unpaid schedules that match it by amount and payment month."""
+    pay = dispatch(cur, "get_payment", {"payment_id": payment_id})
+    return pay, unpaid_schedules(cur, amount=pay["amount"], month=pay["paid_date"][:7])
 
 
 # ------------------------------------------------------------------ recording + applying
@@ -134,7 +169,8 @@ def record_proposal(conn, payment_id, res):
     tag = {"auto_approve": "APROBACION EN 1 CLIC", "needs_review": "REVISION HUMANA",
            "no_match": "SIN MATCH - ESCALAR"}.get(rec, rec)
     explanation = (f"[{tag}] confianza {conf}. {res.get('rationale')}"
-                   + (f" Propuesta: asignar al contrato {contract}, cuota {sched}." if sched else ""))
+                   + (f" Propuesta: asignar al contrato {contract}, cuota {sched}." if sched else "")
+                   + (f" Triage: {res['triage_note']}" if res.get("triage_note") else ""))
     cur.execute("""UPDATE anomalies SET status=%s, explanation=%s,
                    suggested_action=%s
                    WHERE source='rentals' AND type='unmatched_payment' AND entity_ref=%s""",
@@ -211,9 +247,8 @@ def run_real(conn, payment_id):
 def run_mock(conn, payment_id):
     """Deterministic investigator: same steps, no LLM, to validate the loop and DB writes."""
     cur = conn.cursor()
-    pay = dispatch(cur, "get_payment", {"payment_id": payment_id})
+    pay, cands = candidates_for(cur, payment_id)
     month = pay["paid_date"][:7]
-    cands = unpaid_schedules(cur, amount=pay["amount"], month=month)
     cur.close()
     if len(cands) == 1:
         c = cands[0]
@@ -285,9 +320,14 @@ def main():
         res = run_mock(conn, pid) if mock else run_real(conn, pid)
         if not res:
             print("  no resolution produced."); continue
-        res = triage(res)
+        c = conn.cursor()
+        _, cands = candidates_for(c, pid)
+        c.close()
+        res = triage(res, cands)
         rec, conf, sched, contract = record_proposal(conn, pid, res)
         print(f"  -> {rec} (conf {conf}) rationale: {res.get('rationale')}")
+        if res.get("triage_note"):
+            print(f"  -> triage changed the agent's '{res['agent_recommendation']}': {res['triage_note']}")
         if rec in ("needs_review", "auto_approve"):
             c = conn.cursor()
             c.execute("SELECT amount FROM payments WHERE id=%s", (pid,))
@@ -295,7 +335,8 @@ def main():
             c.close()
             notify.send({
                 "type": "unmatched_payment", "severity": "medium", "amount_impact": float(amt),
-                "explanation": res.get("rationale"),
+                "explanation": res.get("rationale")
+                               + (f" Triage: {res['triage_note']}" if res.get("triage_note") else ""),
                 "suggested_action": f"Review the agent's proposed match and approve with: "
                                     f"python -m pipeline.agent --approve {pid}",
             })
