@@ -101,7 +101,7 @@ function RentalsView({ d }) {
         <Kpi label="Outstanding AR" value={money(k.outstanding_ar)} note="expected minus collected" />
         <Kpi label="Money at risk" value={money(k.money_at_risk)} cls="red" note="unpaid rent, duplicates, zombie charges" />
         <Kpi label="Unassigned cash" value={money(k.unassigned_cash)} cls="amber" note="received, no contract yet" />
-        <Kpi label="Unresolved anomalies" value={k.unresolved_anomalies} cls="amber" note="open or escalated" />
+        <Kpi label="Unresolved anomalies" value={k.unresolved_anomalies} cls="amber" note={`${k.open_anomalies} open, ${k.escalated_anomalies} escalated`} />
       </div>
       <div className="grid two">
         <AnomalyBars rows={d.anomalies_by_type} />
@@ -121,7 +121,7 @@ function EcomView({ d }) {
         <Kpi label="Gross sales" value={money(k.gross_sales)} note="all channels" />
         <Kpi label="Refund rate" value={`${k.refund_rate}%`} cls={k.refund_rate > 8 ? 'red' : 'green'} note="of gross sales" />
         <Kpi label="Payout gap" value={money(k.payout_gap)} cls="red" note="payouts vs net sales" />
-        <Kpi label="Money at risk" value={money(k.money_at_risk)} cls="red" note={`${k.open_anomalies} open anomalies`} />
+        <Kpi label="Money at risk" value={money(k.money_at_risk)} cls="red" note={`${k.unresolved_anomalies} unresolved anomalies`} />
       </div>
       <div className="grid"><Anomalies rows={d.anomalies} /></div>
       <div className="card" style={{ marginTop: 16 }}>

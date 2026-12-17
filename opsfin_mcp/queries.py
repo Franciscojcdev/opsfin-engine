@@ -54,10 +54,12 @@ def _untrusted(fields, payload):
 
 
 def get_metrics(conn):
-    """Dashboard KPIs for both domains (money at risk, unassigned cash, collection rate...)."""
+    """Dashboard KPIs for both domains, computed by the same functions the dashboard uses, plus
+    a definitions block that says what each amount and count includes."""
     cur = conn.cursor()
     try:
-        return {"rentals": metrics._rentals(cur)["kpis"], "ecom": metrics._ecom(cur)["kpis"]}
+        return {"rentals": metrics._rentals(cur)["kpis"], "ecom": metrics._ecom(cur)["kpis"],
+                "definitions": metrics.DEFINITIONS}
     finally:
         cur.close()
 

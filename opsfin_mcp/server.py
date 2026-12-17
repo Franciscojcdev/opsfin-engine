@@ -50,8 +50,11 @@ def read_only_conn():
 
 @mcp.tool(annotations=READ_ONLY)
 def get_metrics() -> dict:
-    """Dashboard KPIs for rentals and e-commerce: money at risk, unassigned cash, collection
-    rate, outstanding receivables, unresolved anomalies, refund rate and payout gap."""
+    """Dashboard KPIs for rentals and e-commerce, the same figures the dashboard shows.
+    money_at_risk sums unresolved (open or escalated) anomalies of the at-risk types; unmatched
+    payments are left out and reported as unassigned_cash. Anomaly counts come split into
+    open_anomalies and escalated_anomalies, with unresolved_anomalies as their sum. The result
+    includes a definitions block with the exact rule for each figure."""
     with closing(read_only_conn()) as conn:
         return queries.get_metrics(conn)
 

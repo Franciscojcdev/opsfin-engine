@@ -51,10 +51,25 @@ def test_tools_over_stdio_read_the_test_database(pg_conn):
     assert names == ["get_metrics", "get_proposal", "list_anomalies"]
     assert metrics["rentals"]["money_at_risk"] == 180000.0       # the open missing rent
     assert metrics["rentals"]["unassigned_cash"] == 180000.0     # the escalated payment
+    assert metrics["rentals"]["open_anomalies"] == 1
+    assert metrics["rentals"]["escalated_anomalies"] == 1
+    assert metrics["rentals"]["unresolved_anomalies"] == 2
+    assert "unassigned_cash" in metrics["definitions"]["rentals"]["money_at_risk"]
     assert {a["type"] for a in anomalies["anomalies"]} == {"missing_rent", "unmatched_payment"}
     assert proposal["proposal"]["matched_schedule_id"] == 54
     assert proposal["payment"]["raw_description"] == "TRF 00219 varios conceptos ver detalle"
     assert proposal["approved"] is False
+
+
+def test_mcp_and_dashboard_report_the_same_kpis(pg_conn, monkeypatch):
+    # One definition: the MCP tool and the dashboard API read the same functions.
+    from dashboard.metrics import compute
+    seed_case_54(pg_conn)
+    monkeypatch.setenv("DATABASE_PUBLIC_URL", TEST_URL)
+    _, (metrics,) = asyncio.run(call_over_stdio([("get_metrics", {})]))
+    dashboard = compute()
+    assert metrics["rentals"] == dashboard["rentals"]["kpis"]
+    assert metrics["ecom"] == dashboard["ecom"]["kpis"]
 
 
 def test_server_connection_rejects_writes(pg_conn, monkeypatch):

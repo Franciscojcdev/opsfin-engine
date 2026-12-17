@@ -22,6 +22,39 @@ def _payload(p):
 AT_RISK_TYPES = {"missing_rent", "underpaid_rent", "duplicate_payment", "zombie_expense"}
 UNASSIGNED_TYPES = {"unmatched_payment"}
 
+# How each count and amount is computed. The dashboard and the MCP server read the same
+# functions, and the MCP server returns this text next to the numbers, so a client never has
+# to guess what a figure includes. Unresolved means open or escalated: escalating hands a case
+# to a human, it does not solve it.
+DEFINITIONS = {
+    "rentals": {
+        "money_at_risk": ("Sum of amount_impact over unresolved (open or escalated) anomalies of "
+                          "type missing_rent, underpaid_rent, duplicate_payment and zombie_expense. "
+                          "Unmatched payments are not included: they are in unassigned_cash."),
+        "unassigned_cash": ("Sum of amount_impact over unresolved unmatched_payment anomalies: "
+                            "cash received that is not assigned to a contract yet."),
+        "open_anomalies": "Number of anomalies with status open.",
+        "escalated_anomalies": ("Number of anomalies with status escalated (the agent made a "
+                                "proposal and a human has not decided yet)."),
+        "unresolved_anomalies": "open_anomalies + escalated_anomalies.",
+    },
+    "ecom": {
+        "money_at_risk": "Sum of amount_impact over unresolved (open or escalated) ecom anomalies.",
+        "open_anomalies": "Number of ecom anomalies with status open.",
+        "escalated_anomalies": "Number of ecom anomalies with status escalated.",
+        "unresolved_anomalies": "open_anomalies + escalated_anomalies.",
+    },
+}
+
+
+def status_counts(statuses):
+    """Pure count of anomalies by status. Same rule for both domains."""
+    statuses = list(statuses)
+    opened = sum(1 for s in statuses if s == "open")
+    escalated = sum(1 for s in statuses if s == "escalated")
+    return {"open_anomalies": opened, "escalated_anomalies": escalated,
+            "unresolved_anomalies": opened + escalated}
+
 
 def risk_totals(anomalies):
     """Pure money-at-risk computation for the rentals KPIs. No database.
@@ -31,13 +64,14 @@ def risk_totals(anomalies):
     it does not solve it. Returns:
       money_at_risk:        unpaid rent + underpaid shortfalls + duplicates to refund + zombie expenses
       unassigned_cash:      payments received with no contract, shown apart
-      unresolved_anomalies: how many anomalies are open or escalated
+      open_anomalies, escalated_anomalies, unresolved_anomalies: counts by status
     """
-    unresolved = [(t, float(i or 0)) for t, s, i in anomalies if s != "resolved"]
+    anomalies = list(anomalies)
+    unresolved = [(t, float(i or 0)) for t, s, i in anomalies if s in ("open", "escalated")]
     return {
         "money_at_risk": float(sum(i for t, i in unresolved if t in AT_RISK_TYPES)),
         "unassigned_cash": float(sum(i for t, i in unresolved if t in UNASSIGNED_TYPES)),
-        "unresolved_anomalies": len(unresolved),
+        **status_counts(s for _, s, _ in anomalies),
     }
 
 
@@ -53,8 +87,10 @@ def _rentals(cur):
         "total_due": due, "total_collected": collected,
         "collection_rate": round(collected / due * 100, 1) if due else 0,
         "outstanding_ar": round(due - collected, 2),
-        "unresolved_anomalies": risk["unresolved_anomalies"],
         "money_at_risk": risk["money_at_risk"], "unassigned_cash": risk["unassigned_cash"],
+        "open_anomalies": risk["open_anomalies"],
+        "escalated_anomalies": risk["escalated_anomalies"],
+        "unresolved_anomalies": risk["unresolved_anomalies"],
     }
     cur.execute("""SELECT type, count(*), COALESCE(SUM(amount_impact),0), MAX(severity)
                    FROM anomalies WHERE source='rentals'
@@ -90,12 +126,14 @@ def _ecom(cur):
     cur.execute("SELECT raw_payload FROM ingest_events WHERE source='stripe'")
     payouts = sum(float(_payload(r[0])["amount"]) for r in cur.fetchall())
     gap = round(net * (1 - FEE_RATE) - payouts, 2)
-    cur.execute("SELECT COUNT(*), COALESCE(SUM(amount_impact),0) FROM anomalies WHERE source='ecom' AND status='open'")
-    open_cnt, at_risk = cur.fetchone()
+    cur.execute("SELECT status, amount_impact FROM anomalies WHERE source='ecom'")
+    rows = cur.fetchall()
+    at_risk = sum(float(i or 0) for s, i in rows if s in ("open", "escalated"))
     m["kpis"] = {
         "gross_sales": round(gross, 2), "net_sales": round(net, 2),
         "refund_rate": round(refunded / gross * 100, 1) if gross else 0,
-        "payout_gap": gap, "open_anomalies": int(open_cnt), "money_at_risk": float(at_risk or 0),
+        "payout_gap": gap, "money_at_risk": round(at_risk, 2),
+        **status_counts(s for s, _ in rows),
     }
     cur.execute("""SELECT type, severity, amount_impact, explanation, status
                    FROM anomalies WHERE source='ecom' ORDER BY amount_impact DESC NULLS LAST, id""")
