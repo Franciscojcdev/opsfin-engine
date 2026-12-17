@@ -1,0 +1,15 @@
+# Allow-list: the build context starts empty and only what the image needs is added back.
+# Everything else stays out by default: .env and other secrets, .git, results/, the
+# generated data files in data/, tests, the frontend and its node_modules.
+*
+!requirements.txt
+!pipeline/
+!dashboard/__init__.py
+!dashboard/api.py
+!dashboard/metrics.py
+
+# Never send these, even from inside an allowed folder.
+**/.env
+**/.env.*
+**/__pycache__
+**/*.pyc
