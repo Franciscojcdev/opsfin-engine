@@ -113,6 +113,16 @@ def dispatch(cur, name, args):
     return {"error": f"unknown tool {name}"}
 
 
+# ------------------------------------------------------------------ triage
+def triage(proposal):
+    """Pure routing of an agent proposal. No database, no model.
+
+    Returns the proposal that gets recorded, with its final recommendation
+    (auto_approve, needs_review or no_match). Today the agent's own recommendation is kept.
+    """
+    return dict(proposal)
+
+
 # ------------------------------------------------------------------ recording + applying
 def record_proposal(conn, payment_id, res):
     cur = conn.cursor()
@@ -275,6 +285,7 @@ def main():
         res = run_mock(conn, pid) if mock else run_real(conn, pid)
         if not res:
             print("  no resolution produced."); continue
+        res = triage(res)
         rec, conf, sched, contract = record_proposal(conn, pid, res)
         print(f"  -> {rec} (conf {conf}) rationale: {res.get('rationale')}")
         if rec in ("needs_review", "auto_approve"):

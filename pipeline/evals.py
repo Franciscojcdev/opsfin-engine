@@ -49,8 +49,15 @@ def fetch_predictions(cur):
     return cur.fetchall()
 
 
-def categorization_report(cur, gold):
-    preds = fetch_predictions(cur)
+def score(preds, gold):
+    """Pure scoring of predictions against gold labels. No database, no printing.
+
+    preds: (doc_type, external_ref, predicted_code, confidence, raw_description) tuples
+    gold:  {(source_type, source_id as str): gold_code}
+
+    Predictions without a gold label are skipped. Returns total, hits, accuracy (percent,
+    0 when there is nothing to score), per_class {gold_code: [correct, total]} and misses.
+    """
     total = hits = 0
     misses = []
     per_class = defaultdict(lambda: [0, 0])  # gold_code -> [correct, total]
@@ -66,11 +73,19 @@ def categorization_report(cur, gold):
             per_class[g][0] += 1
         else:
             misses.append((doc_type, ext_ref, g, pred, conf, (raw or "")[:40]))
+    acc = (hits / total * 100) if total else 0
+    return {"total": total, "hits": hits, "accuracy": acc,
+            "per_class": dict(per_class), "misses": misses}
+
+
+def categorization_report(cur, gold):
+    s = score(fetch_predictions(cur), gold)
+    total, hits, acc = s["total"], s["hits"], s["accuracy"]
+    per_class, misses = s["per_class"], s["misses"]
 
     print("=" * 64)
     print("CATEGORIZATION ACCURACY")
     print("=" * 64)
-    acc = (hits / total * 100) if total else 0
     print(f"  Overall: {hits}/{total} = {acc:.1f}%\n")
     print("  Per category (correct/total):")
     for code in sorted(per_class):

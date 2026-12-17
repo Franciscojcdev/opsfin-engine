@@ -45,18 +45,29 @@ def add_anomaly(cur, source, entity_type, entity_ref, atype, severity, impact, e
     )
 
 
-def reconcile(conn):
-    cur = conn.cursor()
-    cur.execute("DELETE FROM reconciliations")
-    cur.execute("DELETE FROM anomalies WHERE source='rentals'")
+def reconcile_rows(schedule, payments):
+    """Pure matching of payments against the rent schedule. No database: it takes rows and
+    returns what should be written, so it can be tested with a few hand-made rows.
 
-    ext_of = extraction_for_payment(cur)
+    schedule: (schedule_id, contract_id, period, due_date, amount_due) tuples
+    payments: (payment_id, contract_id, paid_date, amount) tuples; contract_id may be None
 
-    # schedule and payments
-    cur.execute("SELECT id, contract_id, period, due_date, amount_due FROM rent_schedule")
-    schedule = cur.fetchall()
-    cur.execute("SELECT id, contract_id, paid_date, amount FROM payments")
-    payments = cur.fetchall()
+    Returns a dict with:
+      anomalies:       dicts with entity_type, entity_ref, type, severity, amount_impact,
+                       explanation, suggested_action, status
+      reconciliations: dicts with payment_id, expected_ref, match_status, discrepancy
+      counts:          matched (on time), late, missing, duplicate, unmatched
+    """
+    anomalies, recs = [], []
+
+    def anomaly(entity_type, entity_ref, atype, severity, impact, explanation, action, status="open"):
+        anomalies.append({"entity_type": entity_type, "entity_ref": entity_ref, "type": atype,
+                          "severity": severity, "amount_impact": impact, "explanation": explanation,
+                          "suggested_action": action, "status": status})
+
+    def rec(payment_id, expected_ref, match_status, discrepancy):
+        recs.append({"payment_id": payment_id, "expected_ref": expected_ref,
+                     "match_status": match_status, "discrepancy": discrepancy})
 
     # index payments by (contract, month)
     pay_by = defaultdict(list)
@@ -72,10 +83,9 @@ def reconcile(conn):
         matches = pay_by.get((cid, month(period)), [])
         if not matches:
             n_missing += 1
-            add_anomaly(cur, "rentals", "rent_schedule", sid, "missing_rent", "high",
-                        amount_due,
-                        f"Contract {cid}, period {period}: no payment recorded against an expected rent of {amount_due}.",
-                        "Follow up on collection and contact the tenant.")
+            anomaly("rent_schedule", sid, "missing_rent", "high", amount_due,
+                    f"Contract {cid}, period {period}: no payment recorded against an expected rent of {amount_due}.",
+                    "Follow up on collection and contact the tenant.")
             continue
         # first match -> reconcile
         pid, paid, amt = matches[0]
@@ -84,36 +94,56 @@ def reconcile(conn):
             status = "partial" if amt < amount_due else "matched"
             days = (paid - due).days
             n_late += 1
-            add_anomaly(cur, "rentals", "payment", pid, "late_rent", "medium", 0,
-                        f"Payment for contract {cid} period {period} received {days} days after the due date ({due}).",
-                        "Record the late payment; consider a late fee.")
+            anomaly("payment", pid, "late_rent", "medium", 0,
+                    f"Payment for contract {cid} period {period} received {days} days after the due date ({due}).",
+                    "Record the late payment; consider a late fee.")
         else:
             n_matched += 1
         disc = float(amount_due) - float(amt)
-        cur.execute(
-            "INSERT INTO reconciliations (extraction_id, expected_ref, match_status, discrepancy) VALUES (%s,%s,%s,%s)",
-            (ext_of.get(str(pid)), f"rent_schedule:{sid}", "matched" if paid <= due else "matched", disc),
-        )
+        rec(pid, f"rent_schedule:{sid}", "matched" if paid <= due else "matched", disc)
         # extra matches -> duplicates
         for pid2, paid2, amt2 in matches[1:]:
             n_dup += 1
-            add_anomaly(cur, "rentals", "payment", pid2, "duplicate_payment", "high", amt2,
-                        f"Second payment for contract {cid} period {period}: possible duplicate of {amt2}.",
-                        "Review and, if confirmed, refund or credit the tenant.")
-            cur.execute(
-                "INSERT INTO reconciliations (extraction_id, expected_ref, match_status, discrepancy) VALUES (%s,%s,%s,%s)",
-                (ext_of.get(str(pid2)), f"rent_schedule:{sid}", "duplicate", 0),
-            )
+            anomaly("payment", pid2, "duplicate_payment", "high", amt2,
+                    f"Second payment for contract {cid} period {period}: possible duplicate of {amt2}.",
+                    "Review and, if confirmed, refund or credit the tenant.")
+            rec(pid2, f"rent_schedule:{sid}", "duplicate", 0)
 
     # unmatched payments -> hand off to the agent (part 2)
     for pid, paid, amt in unmatched:
-        add_anomaly(cur, "rentals", "payment", pid, "unmatched_payment", "medium", amt,
-                    f"Payment of {amt} on {paid} with no contract assigned (ambiguous description). Needs agent review.",
-                    "Route to the agent to attempt a match or escalate to a human.", status="open")
+        anomaly("payment", pid, "unmatched_payment", "medium", amt,
+                f"Payment of {amt} on {paid} with no contract assigned (ambiguous description). Needs agent review.",
+                "Route to the agent to attempt a match or escalate to a human.", status="open")
+        rec(pid, None, "unmatched", None)
+
+    counts = {"matched": n_matched, "late": n_late, "missing": n_missing,
+              "duplicate": n_dup, "unmatched": len(unmatched)}
+    return {"anomalies": anomalies, "reconciliations": recs, "counts": counts}
+
+
+def reconcile(conn):
+    cur = conn.cursor()
+    cur.execute("DELETE FROM reconciliations")
+    cur.execute("DELETE FROM anomalies WHERE source='rentals'")
+
+    ext_of = extraction_for_payment(cur)
+
+    # schedule and payments
+    cur.execute("SELECT id, contract_id, period, due_date, amount_due FROM rent_schedule")
+    schedule = cur.fetchall()
+    cur.execute("SELECT id, contract_id, paid_date, amount FROM payments")
+    payments = cur.fetchall()
+
+    result = reconcile_rows(schedule, payments)
+    for a in result["anomalies"]:
+        add_anomaly(cur, "rentals", a["entity_type"], a["entity_ref"], a["type"], a["severity"],
+                    a["amount_impact"], a["explanation"], a["suggested_action"], status=a["status"])
+    for r in result["reconciliations"]:
         cur.execute(
             "INSERT INTO reconciliations (extraction_id, expected_ref, match_status, discrepancy) VALUES (%s,%s,%s,%s)",
-            (ext_of.get(str(pid)), None, "unmatched", None),
+            (ext_of.get(str(r["payment_id"])), r["expected_ref"], r["match_status"], r["discrepancy"]),
         )
+    c = result["counts"]
 
     # zombie expenses: recurring charge on a property after it left management
     cur.execute("""
@@ -147,11 +177,11 @@ def reconcile(conn):
 
     conn.commit()
     print(f"Reconciliation done.")
-    print(f"  matched (on time): {n_matched}")
-    print(f"  late_rent:         {n_late}")
-    print(f"  missing_rent:      {n_missing}")
-    print(f"  duplicate_payment: {n_dup}")
-    print(f"  unmatched_payment: {len(unmatched)}")
+    print(f"  matched (on time): {c['matched']}")
+    print(f"  late_rent:         {c['late']}")
+    print(f"  missing_rent:      {c['missing']}")
+    print(f"  duplicate_payment: {c['duplicate']}")
+    print(f"  unmatched_payment: {c['unmatched']}")
     print(f"  zombie_expense:    {n_zombie}")
     print(f"  miscategorization: {n_miscat}")
     cur.close()

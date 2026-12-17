@@ -15,19 +15,32 @@ def _payload(p):
     return p if isinstance(p, dict) else json.loads(p)
 
 
+def risk_totals(anomalies):
+    """Pure money-at-risk computation for the rentals KPIs. No database.
+
+    anomalies: (type, status, amount_impact) tuples
+    Returns money_at_risk (sum of the open anomalies' impact) and open_anomalies (their count).
+    """
+    open_rows = [(t, s, i) for t, s, i in anomalies if s == "open"]
+    return {
+        "money_at_risk": float(sum(float(i or 0) for _, _, i in open_rows)),
+        "open_anomalies": len(open_rows),
+    }
+
+
 def _rentals(cur):
     m = {}
     cur.execute("SELECT COALESCE(SUM(amount_due),0) FROM rent_schedule")
     due = float(cur.fetchone()[0])
     cur.execute("SELECT COALESCE(SUM(amount),0) FROM payments WHERE contract_id IS NOT NULL")
     collected = float(cur.fetchone()[0])
-    cur.execute("SELECT COUNT(*), COALESCE(SUM(amount_impact),0) FROM anomalies WHERE source='rentals' AND status='open'")
-    open_cnt, at_risk = cur.fetchone()
+    cur.execute("SELECT type, status, amount_impact FROM anomalies WHERE source='rentals'")
+    risk = risk_totals(cur.fetchall())
     m["kpis"] = {
         "total_due": due, "total_collected": collected,
         "collection_rate": round(collected / due * 100, 1) if due else 0,
         "outstanding_ar": round(due - collected, 2),
-        "open_anomalies": int(open_cnt), "money_at_risk": float(at_risk or 0),
+        "open_anomalies": risk["open_anomalies"], "money_at_risk": risk["money_at_risk"],
     }
     cur.execute("""SELECT type, count(*), COALESCE(SUM(amount_impact),0), MAX(severity)
                    FROM anomalies WHERE source='rentals'
