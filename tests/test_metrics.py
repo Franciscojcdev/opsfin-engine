@@ -21,6 +21,11 @@ def test_money_at_risk_is_unpaid_rent_plus_duplicates_plus_zombie_expenses():
     assert r["unassigned_cash"] == 0.0
 
 
+def test_underpaid_rent_shortfall_is_money_at_risk():
+    rows = [row("underpaid_rent", "open", 40000), row("missing_rent", "open", 100000)]
+    assert risk_totals(rows)["money_at_risk"] == 140000.0
+
+
 def test_unmatched_payment_and_the_rent_it_may_settle_are_not_added_twice():
     # Case #54: the payment with no contract and contract 9's June rent are the same money.
     rows = [row("unmatched_payment", "open", 180000), row("missing_rent", "open", 180000)]

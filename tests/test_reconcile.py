@@ -40,9 +40,11 @@ def test_late_payment_is_matched_and_flagged_late():
     assert r["reconciliations"][0]["match_status"] == "matched"
 
 
-def test_underpaid_on_time_is_partial():
+def test_underpaid_on_time_is_partial_and_the_shortfall_is_an_anomaly():
     r = reconcile_rows([sched(1, 1, 2026, 1, 100000)], [pay(1, 1, 2026, 1, 5, 60000)])
-    assert r["anomalies"] == []
+    (under,) = r["anomalies"]
+    assert under["type"] == "underpaid_rent" and under["entity_ref"] == 1
+    assert under["amount_impact"] == 40000.0      # amount due minus amount paid
     (rec,) = r["reconciliations"]
     assert rec["match_status"] == "partial"
     assert rec["discrepancy"] == 40000.0          # what is still owed
@@ -51,9 +53,15 @@ def test_underpaid_on_time_is_partial():
 
 def test_underpaid_late_is_partial_and_late_stays_a_separate_anomaly():
     r = reconcile_rows([sched(1, 1, 2026, 1, 100000)], [pay(1, 1, 2026, 1, 20, 60000)])
-    assert types(r) == ["late_rent"]
+    assert types(r) == ["late_rent", "underpaid_rent"]
     assert r["reconciliations"][0]["match_status"] == "partial"
     assert r["counts"]["late"] == 1 and r["counts"]["partial"] == 1
+
+
+def test_full_or_over_payment_has_no_shortfall():
+    r = reconcile_rows([sched(1, 1, 2026, 1, 100000)], [pay(1, 1, 2026, 1, 5, 120000)])
+    assert r["anomalies"] == []
+    assert r["reconciliations"][0]["match_status"] == "matched"
 
 
 def test_schedule_without_payment_is_missing_rent():

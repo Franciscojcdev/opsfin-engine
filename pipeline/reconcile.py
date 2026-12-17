@@ -6,7 +6,7 @@ money leaks. This layer is deliberately rule-based, not an LLM: detecting a dupl
 or a missing rent is a job a rule does better, cheaper, and more reliably than a model. The
 LLM agent (part 2) is reserved for the genuinely ambiguous cases this layer cannot resolve.
 
-Detects: late_rent, missing_rent, duplicate_payment, unmatched_payment (hands off to the agent),
+Detects: late_rent, missing_rent, underpaid_rent, duplicate_payment, unmatched_payment (hands off to the agent),
 zombie_expense, miscategorization. Writes reconciliations and anomalies.
 
 Run:
@@ -93,6 +93,10 @@ def reconcile_rows(schedule, payments):
         status = "partial" if amt < amount_due else "matched"
         if status == "partial":
             n_partial += 1
+            shortfall = float(amount_due) - float(amt)
+            anomaly("rent_schedule", sid, "underpaid_rent", "medium", shortfall,
+                    f"Contract {cid}, period {period}: paid {amt} of {amount_due}, {shortfall:.2f} still owed.",
+                    "Collect the remaining balance from the tenant.")
         if paid > due:
             days = (paid - due).days
             n_late += 1
@@ -199,8 +203,8 @@ def check_against_truth(conn):
         for r in csv.DictReader(f):
             truth[r["type"]] += 1
     # rentals-domain truth only (exclude ecommerce types)
-    rentals_types = {"missing_rent", "late_rent", "duplicate_payment", "zombie_expense",
-                     "miscategorization", "hard_match"}
+    rentals_types = {"missing_rent", "late_rent", "underpaid_rent", "duplicate_payment",
+                     "zombie_expense", "miscategorization", "hard_match"}
     print("\n" + "=" * 56)
     print("DETECTION vs GROUND TRUTH (rentals)")
     print("=" * 56)

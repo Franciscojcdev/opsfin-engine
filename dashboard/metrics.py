@@ -15,10 +15,10 @@ def _payload(p):
     return p if isinstance(p, dict) else json.loads(p)
 
 
-# Money the business stands to lose: rent not collected, duplicates to refund, charges that
-# should not be paid. An unmatched payment is not in this list: it is cash already received,
+# Money the business stands to lose: rent not collected (in full or the unpaid part of an
+# underpaid rent), duplicates to refund, charges that should not be paid. An unmatched payment is not in this list: it is cash already received,
 # and it usually settles one of the missing rents, so adding it would count that money twice.
-AT_RISK_TYPES = {"missing_rent", "duplicate_payment", "zombie_expense"}
+AT_RISK_TYPES = {"missing_rent", "underpaid_rent", "duplicate_payment", "zombie_expense"}
 UNASSIGNED_TYPES = {"unmatched_payment"}
 
 
@@ -28,7 +28,7 @@ def risk_totals(anomalies):
     anomalies: (type, status, amount_impact) tuples
     Everything not resolved counts, open or escalated: escalating hands a case to a human,
     it does not solve it. Returns:
-      money_at_risk:        unpaid rent + duplicates to refund + zombie expenses
+      money_at_risk:        unpaid rent + underpaid shortfalls + duplicates to refund + zombie expenses
       unassigned_cash:      payments received with no contract, shown apart
       unresolved_anomalies: how many anomalies are open or escalated
     """

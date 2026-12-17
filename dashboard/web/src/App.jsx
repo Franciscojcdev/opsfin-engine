@@ -3,7 +3,7 @@ import { fetchMetrics, ingestPayment } from './api'
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US')
 const LABEL = {
-  missing_rent: 'Missing rent', late_rent: 'Late rent', duplicate_payment: 'Duplicate payment',
+  missing_rent: 'Missing rent', underpaid_rent: 'Underpaid rent', late_rent: 'Late rent', duplicate_payment: 'Duplicate payment',
   unmatched_payment: 'Unmatched payment', zombie_expense: 'Zombie expense', miscategorization: 'Miscategorization',
   recon_gap: 'Payout gap', zombie_subscription: 'Zombie subscription', margin_leak: 'Margin leak',
 }
