@@ -25,10 +25,11 @@ function AnomalyBars({ rows }) {
   return (
     <div className="card">
       <h2>Amount by anomaly type</h2>
+      <div className="chart-note">Unresolved anomalies. Amber is unassigned cash, not money at risk.</div>
       {withImpact.map((r) => (
         <div className="bar-row" key={r.type}>
           <div className="bar-label">{label(r.type)}</div>
-          <div className="bar-track"><div className="bar-fill" style={{ width: `${(r.impact / max) * 100}%` }} /></div>
+          <div className="bar-track"><div className={`bar-fill ${r.type === 'unmatched_payment' ? 'amber' : ''}`} style={{ width: `${(r.impact / max) * 100}%` }} /></div>
           <div className="bar-val">{money(r.impact)}</div>
         </div>
       ))}
@@ -99,7 +100,7 @@ function RentalsView({ d }) {
       <div className="grid kpis five">
         <Kpi label="Collection rate" value={`${k.collection_rate}%`} cls="green" note={`${money(k.total_collected)} of ${money(k.total_due)}`} />
         <Kpi label="Outstanding AR" value={money(k.outstanding_ar)} note="expected minus collected" />
-        <Kpi label="Money at risk" value={money(k.money_at_risk)} cls="red" note="unpaid rent, duplicates, zombie charges" />
+        <Kpi label="Money at risk" value={money(k.money_at_risk)} cls="red" note="unpaid or underpaid rent, duplicates, zombie charges" />
         <Kpi label="Unassigned cash" value={money(k.unassigned_cash)} cls="amber" note="received, no contract yet" />
         <Kpi label="Unresolved anomalies" value={k.unresolved_anomalies} cls="amber" note={`${k.open_anomalies} open, ${k.escalated_anomalies} escalated`} />
       </div>

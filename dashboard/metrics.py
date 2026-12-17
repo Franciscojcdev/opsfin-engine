@@ -92,8 +92,9 @@ def _rentals(cur):
         "escalated_anomalies": risk["escalated_anomalies"],
         "unresolved_anomalies": risk["unresolved_anomalies"],
     }
+    # Same status rule as the KPIs, so a resolved case leaves the chart when it leaves the total.
     cur.execute("""SELECT type, count(*), COALESCE(SUM(amount_impact),0), MAX(severity)
-                   FROM anomalies WHERE source='rentals'
+                   FROM anomalies WHERE source='rentals' AND status IN ('open','escalated')
                    GROUP BY type ORDER BY SUM(amount_impact) DESC NULLS LAST""")
     m["anomalies_by_type"] = [{"type": t, "count": c, "impact": float(i or 0), "severity": s}
                               for t, c, i, s in cur.fetchall()]

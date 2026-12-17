@@ -4,9 +4,13 @@ again, and a second approval writes nothing.
 Integration tests: they run against the local opsfin_test database (see conftest.pg_conn).
 """
 
+import os
+
 import pytest
+from pg import DEFAULT_TEST_DB_URL
 from seed import seed_case_54
 
+from dashboard.metrics import compute
 from pipeline import agent
 
 pytestmark = pytest.mark.integration
@@ -31,6 +35,20 @@ def test_first_approval_posts_the_match(pg_conn):
     assert query(pg_conn, "SELECT type, status FROM anomalies ORDER BY type") == [
         ("missing_rent", "resolved"), ("unmatched_payment", "resolved")]
     assert approvals(pg_conn) == 1
+
+
+def test_approving_case_54_lowers_money_at_risk_on_the_dashboard(pg_conn, monkeypatch):
+    # Approving the escalated proposal closes the missing rent it settles, so money at risk,
+    # unassigned cash and the chart all drop by the payment's amount.
+    monkeypatch.setenv("DATABASE_PUBLIC_URL", os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DB_URL))
+    seed_case_54(pg_conn)
+    before = compute()["rentals"]
+    assert (before["kpis"]["money_at_risk"], before["kpis"]["unassigned_cash"]) == (180000.0, 180000.0)
+    assert agent.approve_one(pg_conn, 54) is True
+    after = compute()["rentals"]
+    assert (after["kpis"]["money_at_risk"], after["kpis"]["unassigned_cash"]) == (0.0, 0.0)
+    assert after["kpis"]["unresolved_anomalies"] == 0
+    assert after["anomalies_by_type"] == []
 
 
 def test_case_54_second_approval_writes_nothing(pg_conn, capsys):
