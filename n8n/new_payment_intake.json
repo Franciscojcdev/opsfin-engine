@@ -29,7 +29,7 @@
       "typeVersion": 2.5,
       "position": [700, 300],
       "credentials": {
-        "postgres": { "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID", "name": "Railway Postgres" }
+        "postgres": { "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID", "name": "OpsFin Postgres" }
       }
     }
   ],

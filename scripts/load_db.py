@@ -3,11 +3,11 @@ OpsFin Engine - database loader (Block 1)
 
 Runs the schema and loads the generated CSVs into Postgres in one command.
 
-Usage (Windows):
-  1) pip install psycopg2-binary
-  2) Set your Railway PUBLIC connection string as an env var:
-       PowerShell:  $env:DATABASE_PUBLIC_URL = "postgresql://postgres:PASS@HOST.proxy.rlwy.net:PORT/railway"
-       cmd.exe:     set DATABASE_PUBLIC_URL=postgresql://postgres:PASS@HOST.proxy.rlwy.net:PORT/railway
+Usage:
+  1) pip install -r requirements.txt
+  2) Point DATABASE_PUBLIC_URL at the local database, in .env (see .env.example) or the shell:
+       PowerShell:  $env:DATABASE_PUBLIC_URL = "postgresql://opsfin:opsfin@localhost:5432/opsfin"
+       bash:        export DATABASE_PUBLIC_URL=postgresql://opsfin:opsfin@localhost:5432/opsfin
   3) python scripts/load_db.py
 
 Flags:

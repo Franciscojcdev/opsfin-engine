@@ -24,6 +24,6 @@ def get_conn():
     if not url:
         raise SystemExit(
             "Set DATABASE_PUBLIC_URL first (in .env or the environment).\n"
-            '  .env line:  DATABASE_PUBLIC_URL=postgresql://postgres:PASS@HOST.proxy.rlwy.net:PORT/railway'
+            '  .env line:  DATABASE_PUBLIC_URL=postgresql://opsfin:opsfin@localhost:5432/opsfin'
         )
     return psycopg2.connect(url)
